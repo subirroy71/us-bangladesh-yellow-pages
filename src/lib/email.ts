@@ -1,14 +1,13 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM = process.env.EMAIL_FROM || "noreply@yellowbook.us";
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-
 export async function sendEditTokenEmail(
   to: string,
   businessName: string,
   editToken: string
 ) {
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const FROM = process.env.EMAIL_FROM || "noreply@yellowbook.us";
+  const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const editUrl = `${APP_URL}/edit/${editToken}`;
 
   try {
@@ -48,6 +47,8 @@ export async function sendListingApprovedEmail(
   to: string,
   businessName: string
 ) {
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const FROM = process.env.EMAIL_FROM || "noreply@yellowbook.us";
   try {
     await resend.emails.send({
       from: FROM,
@@ -75,6 +76,8 @@ export async function sendListingRejectedEmail(
   businessName: string,
   reason?: string
 ) {
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const FROM = process.env.EMAIL_FROM || "noreply@yellowbook.us";
   try {
     await resend.emails.send({
       from: FROM,
