@@ -1,0 +1,152 @@
+import { prisma } from "@/lib/prisma";
+import { requireDirectoryAccess } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
+import { notFound } from "next/navigation";
+import { Watermark } from "@/components/directory/watermark";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Globe,
+  Building2,
+  ArrowLeft,
+  MessageCircle,
+  Calendar,
+} from "lucide-react";
+import Link from "next/link";
+
+interface Props {
+  params: { id: string };
+}
+
+export default async function ListingDetailPage({ params }: Props) {
+  const { user, profile } = await requireDirectoryAccess();
+
+  const listing = await prisma.listing.findUnique({
+    where: { id: params.id, status: "APPROVED" },
+    include: { category: { include: { group: true } } },
+  });
+
+  if (!listing) {
+    notFound();
+  }
+
+  await logAudit({
+    action: "VIEW_LISTING_DETAIL",
+    actorId: user.id,
+    actorEmail: profile.email,
+    resource: "listing",
+    resourceId: listing.id,
+    metadata: { businessName: listing.businessName },
+  });
+
+  return (
+    <div className="min-h-screen bg-gray-50 relative">
+      <Watermark name={profile.name || ""} email={profile.email} />
+
+      <div className="max-w-3xl mx-auto px-4 py-8">
+        <Link href="/directory">
+          <Button variant="ghost" className="mb-4">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Directory
+          </Button>
+        </Link>
+
+        <Card className="select-none">
+          <CardHeader>
+            <div className="flex gap-4 items-start">
+              {listing.logoUrl ? (
+                <img
+                  src={listing.logoUrl}
+                  alt=""
+                  className="w-20 h-20 object-contain border rounded flex-shrink-0"
+                  draggable={false}
+                />
+              ) : (
+                <div className="w-20 h-20 bg-amber-50 border rounded flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-10 h-10 text-amber-300" />
+                </div>
+              )}
+              <div>
+                <CardTitle className="text-2xl">
+                  {listing.businessName}
+                </CardTitle>
+                <p className="text-amber-600 mt-1">
+                  {listing.category.name} &middot;{" "}
+                  {listing.category.group.name}
+                </p>
+                {listing.yearEstablished && (
+                  <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                    <Calendar className="w-3 h-3" />
+                    <span>Est. {listing.yearEstablished}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {listing.description && (
+              <div>
+                <h3 className="font-medium text-gray-700 mb-1">About</h3>
+                <p className="text-gray-600">{listing.description}</p>
+              </div>
+            )}
+
+            <div>
+              <h3 className="font-medium text-gray-700 mb-2">
+                Contact Information
+              </h3>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Building2 className="w-4 h-4 text-gray-400" />
+                  <span>{listing.contactName}</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Phone className="w-4 h-4 text-gray-400" />
+                  <span>{listing.contactPhone}</span>
+                </div>
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Mail className="w-4 h-4 text-gray-400" />
+                  <span>{listing.contactEmail}</span>
+                </div>
+                {listing.contactWhatsApp && (
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <MessageCircle className="w-4 h-4 text-gray-400" />
+                    <span>WhatsApp: {listing.contactWhatsApp}</span>
+                  </div>
+                )}
+                {listing.website && (
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <Globe className="w-4 h-4 text-gray-400" />
+                    <span>{listing.website}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-medium text-gray-700 mb-2">Address</h3>
+              <div className="flex items-start gap-2 text-gray-600">
+                <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+                <div>
+                  <p>{listing.streetAddress}</p>
+                  <p>
+                    {listing.city}, {listing.state} {listing.zipCode}
+                  </p>
+                  <p>{listing.country}</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Footer watermark bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gray-900/80 text-white text-xs text-center py-1 z-50 pointer-events-none print:hidden">
+        Viewed by: {profile.name || profile.email} ({profile.email})
+      </div>
+    </div>
+  );
+}

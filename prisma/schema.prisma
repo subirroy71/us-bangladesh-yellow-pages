@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ListingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum UserRole {
+  ADMIN
+  VIEWER
+}
+
+enum AuditAction {
+  SUBMIT_LISTING
+  EDIT_LISTING
+  VIEW_DIRECTORY
+  VIEW_LISTING_DETAIL
+  SEARCH
+  APPROVE_LISTING
+  REJECT_LISTING
+  ARCHIVE_LISTING
+  GRANT_ACCESS
+  REVOKE_ACCESS
+  LOGIN
+  LOGOUT
+  VIEW_ADMIN_DASHBOARD
+  VIEW_AUDIT_LOG
+  UPLOAD_LOGO
+  DELETE_LISTING
+}
+
+model CategoryGroup {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  sortOrder  Int        @default(0)
+  categories Category[]
+  createdAt  DateTime   @default(now())
+
+  @@map("category_groups")
+}
+
+model Category {
+  id        String        @id @default(cuid())
+  name      String
+  group     CategoryGroup @relation(fields: [groupId], references: [id])
+  groupId   String
+  sortOrder Int           @default(0)
+  listings  Listing[]
+  createdAt DateTime      @default(now())
+
+  @@unique([groupId, name])
+  @@map("categories")
+}
+
+model Listing {
+  id               String        @id @default(cuid())
+  status           ListingStatus @default(PENDING)
+
+  // Business info
+  businessName     String
+  category         Category      @relation(fields: [categoryId], references: [id])
+  categoryId       String
+  description      String?       @db.Text
+  website          String?
+  yearEstablished  Int?
+
+  // Contact
+  contactName      String
+  contactEmail     String
+  contactPhone     String
+  contactWhatsApp  String?
+
+  // Address
+  streetAddress    String
+  city             String
+  state            String
+  zipCode          String
+  country          String        @default("United States")
+
+  // Logo
+  logoUrl          String?
+
+  // Edit token
+  editToken        String        @unique
+  editTokenUsedAt  DateTime?
+
+  // Admin
+  adminNotes       String?       @db.Text
+  reviewedBy       String?
+  reviewedAt       DateTime?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([city])
+  @@index([state])
+  @@index([businessName])
+  @@map("listings")
+}
+
+model UserProfile {
+  id            String        @id @default(cuid())
+  supabaseId    String        @unique
+  email         String        @unique
+  name          String?
+  avatarUrl     String?
+  role          UserRole      @default(VIEWER)
+
+  accessGrants  AccessGrant[] @relation("GrantedTo")
+  grantsGiven   AccessGrant[] @relation("GrantedBy")
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("user_profiles")
+}
+
+model AccessGrant {
+  id          String       @id @default(cuid())
+  grantedTo   UserProfile  @relation("GrantedTo", fields: [userId], references: [id])
+  userId      String
+  grantedBy   UserProfile  @relation("GrantedBy", fields: [grantedById], references: [id])
+  grantedById String
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  reason      String?
+
+  createdAt   DateTime     @default(now())
+
+  @@index([userId])
+  @@index([grantedById])
+  @@map("access_grants")
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     AuditAction
+  actorId    String?
+  actorEmail String?
+  resource   String?
+  resourceId String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+
+  createdAt  DateTime    @default(now())
+
+  @@index([action])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
