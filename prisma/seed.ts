@@ -18,6 +18,7 @@ const categoryData: Record<string, string[]> = {
     "Driving School",
     "Language School",
     "Preschool & Daycare",
+    "Real Estate License Training",
     "Religious Education",
     "Test Preparation",
     "Vocational Training",
@@ -70,12 +71,28 @@ const categoryData: Record<string, string[]> = {
     "Lawyer - Other",
   ],
   "Media & Entertainment": [
+    "Electronic Media (TV & Video Media)",
     "Event DJ & Entertainment",
     "Event Venue",
-    "Media & News",
+    "Media & News Services",
     "Music Lessons",
+    "Online Media (Web Based Media)",
     "Photographer & Videographer",
-    "Printing & Design",
+    "Print Media (Newspaper & Magazine)",
+  ],
+  "Printing & Publishing": [
+    "Bookseller",
+    "Design & Printing",
+    "Publisher",
+    "Sign and Lighting",
+  ],
+  "Export-Import": [
+    "Agriculture and Natural Resources",
+    "Fish and Frozen Products",
+    "Garments and Apparel",
+    "Household Items",
+    "Pharmaceuticals",
+    "Saree & Clothing",
   ],
   "Personal Services": [
     "Barber Shop",
@@ -124,6 +141,12 @@ const categoryData: Record<string, string[]> = {
 
 async function main() {
   console.log("Seeding categories...");
+
+  // Remove old/renamed categories
+  const toRemove = ["Media & News", "Printing & Design"];
+  for (const name of toRemove) {
+    await prisma.category.deleteMany({ where: { name } });
+  }
 
   let groupOrder = 0;
   for (const [groupName, categories] of Object.entries(categoryData)) {
