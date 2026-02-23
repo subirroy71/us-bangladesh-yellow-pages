@@ -2,6 +2,8 @@
   "name": "yellow-book",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Subir Roy",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
