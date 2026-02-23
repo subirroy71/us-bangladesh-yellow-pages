@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -20,8 +21,11 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { CheckCircle, XCircle, Archive, Eye, Building2 } from "lucide-react";
+import { CheckCircle, XCircle, Archive, Eye, Building2, Pencil } from "lucide-react";
 import type { ListingWithCategory } from "@/types";
+import type { Category, CategoryGroup } from "@prisma/client";
+
+type CategoryWithGroup = Category & { group: CategoryGroup };
 
 interface Props {
   listings: ListingWithCategory[];
@@ -29,6 +33,7 @@ interface Props {
   page: number;
   pageSize: number;
   currentStatus: string;
+  categories: CategoryWithGroup[];
 }
 
 const statusFilters = [
@@ -39,12 +44,63 @@ const statusFilters = [
   { label: "Archived", value: "ARCHIVED" },
 ];
 
+type EditForm = {
+  businessName: string;
+  categoryId: string;
+  description: string;
+  website: string;
+  yearEstablished: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  contactWhatsApp: string;
+  streetAddress: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  linkedInUrl: string;
+  youtubeUrl: string;
+  languages: string;
+  services: string;
+  businessHours: string;
+};
+
+function toEditForm(listing: ListingWithCategory): EditForm {
+  return {
+    businessName: listing.businessName,
+    categoryId: listing.categoryId,
+    description: listing.description || "",
+    website: listing.website || "",
+    yearEstablished: listing.yearEstablished?.toString() || "",
+    contactName: listing.contactName,
+    contactEmail: listing.contactEmail,
+    contactPhone: listing.contactPhone,
+    contactWhatsApp: listing.contactWhatsApp || "",
+    streetAddress: listing.streetAddress,
+    city: listing.city,
+    state: listing.state,
+    zipCode: listing.zipCode,
+    country: listing.country,
+    facebookUrl: listing.facebookUrl || "",
+    instagramUrl: listing.instagramUrl || "",
+    linkedInUrl: listing.linkedInUrl || "",
+    youtubeUrl: listing.youtubeUrl || "",
+    languages: listing.languages || "",
+    services: listing.services || "",
+    businessHours: listing.businessHours || "",
+  };
+}
+
 export function ListingsTable({
   listings,
   total,
   page,
   pageSize,
   currentStatus,
+  categories,
 }: Props) {
   const router = useRouter();
   const [actionDialog, setActionDialog] = useState<{
@@ -54,9 +110,10 @@ export function ListingsTable({
   } | null>(null);
   const [notes, setNotes] = useState("");
   const [processing, setProcessing] = useState(false);
-  const [detailDialog, setDetailDialog] = useState<ListingWithCategory | null>(
-    null
-  );
+  const [detailDialog, setDetailDialog] = useState<ListingWithCategory | null>(null);
+  const [editDialog, setEditDialog] = useState<ListingWithCategory | null>(null);
+  const [editForm, setEditForm] = useState<EditForm | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const totalPages = Math.ceil(total / pageSize);
 
@@ -69,7 +126,6 @@ export function ListingsTable({
   const handleAction = async () => {
     if (!actionDialog) return;
     setProcessing(true);
-
     try {
       const res = await fetch("/api/admin/listings", {
         method: "POST",
@@ -80,16 +136,40 @@ export function ListingsTable({
           notes,
         }),
       });
-
-      if (res.ok) {
-        router.refresh();
-      }
+      if (res.ok) router.refresh();
     } finally {
       setProcessing(false);
       setActionDialog(null);
       setNotes("");
     }
   };
+
+  const openEdit = (listing: ListingWithCategory) => {
+    setEditForm(toEditForm(listing));
+    setEditDialog(listing);
+  };
+
+  const handleSave = async () => {
+    if (!editDialog || !editForm) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/listings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listingId: editDialog.id, data: editForm }),
+      });
+      if (res.ok) {
+        setEditDialog(null);
+        setEditForm(null);
+        router.refresh();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const set = (field: keyof EditForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setEditForm((prev) => prev ? { ...prev, [field]: e.target.value } : prev);
 
   const statusBadge = (status: string) => {
     const styles: Record<string, string> = {
@@ -99,9 +179,7 @@ export function ListingsTable({
       ARCHIVED: "bg-gray-100 text-gray-800",
     };
     return (
-      <span
-        className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || ""}`}
-      >
+      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || ""}`}>
         {status}
       </span>
     );
@@ -117,11 +195,7 @@ export function ListingsTable({
             variant={currentStatus === filter.value ? "default" : "outline"}
             size="sm"
             onClick={() => handleFilter(filter.value)}
-            className={
-              currentStatus === filter.value
-                ? "bg-amber-600 hover:bg-amber-700"
-                : ""
-            }
+            className={currentStatus === filter.value ? "bg-amber-600 hover:bg-amber-700" : ""}
           >
             {filter.label}
           </Button>
@@ -151,73 +225,36 @@ export function ListingsTable({
             ) : (
               listings.map((listing) => (
                 <TableRow key={listing.id}>
-                  <TableCell className="font-medium">
-                    {listing.businessName}
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {listing.category.name}
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {listing.city}, {listing.state}
-                  </TableCell>
+                  <TableCell className="font-medium">{listing.businessName}</TableCell>
+                  <TableCell className="text-sm text-gray-500">{listing.category.name}</TableCell>
+                  <TableCell className="text-sm text-gray-500">{listing.city}, {listing.state}</TableCell>
                   <TableCell>{statusBadge(listing.status)}</TableCell>
                   <TableCell className="text-sm text-gray-500">
                     {new Date(listing.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setDetailDialog(listing)}
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => setDetailDialog(listing)}>
                         <Eye className="w-4 h-4" />
                       </Button>
+                      <Button variant="ghost" size="sm" onClick={() => openEdit(listing)} title="Edit listing">
+                        <Pencil className="w-4 h-4 text-amber-600" />
+                      </Button>
                       {listing.status !== "APPROVED" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-green-600"
-                          onClick={() =>
-                            setActionDialog({
-                              id: listing.id,
-                              action: "APPROVE",
-                              businessName: listing.businessName,
-                            })
-                          }
-                        >
+                        <Button variant="ghost" size="sm" className="text-green-600"
+                          onClick={() => setActionDialog({ id: listing.id, action: "APPROVE", businessName: listing.businessName })}>
                           <CheckCircle className="w-4 h-4" />
                         </Button>
                       )}
                       {listing.status !== "REJECTED" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600"
-                          onClick={() =>
-                            setActionDialog({
-                              id: listing.id,
-                              action: "REJECT",
-                              businessName: listing.businessName,
-                            })
-                          }
-                        >
+                        <Button variant="ghost" size="sm" className="text-red-600"
+                          onClick={() => setActionDialog({ id: listing.id, action: "REJECT", businessName: listing.businessName })}>
                           <XCircle className="w-4 h-4" />
                         </Button>
                       )}
                       {listing.status !== "ARCHIVED" && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-gray-600"
-                          onClick={() =>
-                            setActionDialog({
-                              id: listing.id,
-                              action: "ARCHIVE",
-                              businessName: listing.businessName,
-                            })
-                          }
-                        >
+                        <Button variant="ghost" size="sm" className="text-gray-600"
+                          onClick={() => setActionDialog({ id: listing.id, action: "ARCHIVE", businessName: listing.businessName })}>
                           <Archive className="w-4 h-4" />
                         </Button>
                       )}
@@ -234,36 +271,25 @@ export function ListingsTable({
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
           <p className="text-sm text-gray-500">
-            Showing {(page - 1) * pageSize + 1}-
-            {Math.min(page * pageSize, total)} of {total}
+            Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, total)} of {total}
           </p>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page <= 1}
+            <Button variant="outline" size="sm" disabled={page <= 1}
               onClick={() => {
                 const params = new URLSearchParams();
-                if (currentStatus !== "ALL")
-                  params.set("status", currentStatus);
+                if (currentStatus !== "ALL") params.set("status", currentStatus);
                 params.set("page", String(page - 1));
                 router.push(`/admin/listings?${params.toString()}`);
-              }}
-            >
+              }}>
               Previous
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages}
+            <Button variant="outline" size="sm" disabled={page >= totalPages}
               onClick={() => {
                 const params = new URLSearchParams();
-                if (currentStatus !== "ALL")
-                  params.set("status", currentStatus);
+                if (currentStatus !== "ALL") params.set("status", currentStatus);
                 params.set("page", String(page + 1));
                 router.push(`/admin/listings?${params.toString()}`);
-              }}
-            >
+              }}>
               Next
             </Button>
           </div>
@@ -271,13 +297,7 @@ export function ListingsTable({
       )}
 
       {/* Action Dialog */}
-      <Dialog
-        open={!!actionDialog}
-        onOpenChange={() => {
-          setActionDialog(null);
-          setNotes("");
-        }}
-      >
+      <Dialog open={!!actionDialog} onOpenChange={() => { setActionDialog(null); setNotes(""); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -286,29 +306,16 @@ export function ListingsTable({
           </DialogHeader>
           <div className="py-4">
             <Label htmlFor="notes">Notes (optional)</Label>
-            <Textarea
-              id="notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add any notes for this action..."
-              rows={3}
-            />
+            <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)}
+              placeholder="Add any notes for this action..." rows={3} />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setActionDialog(null)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleAction}
-              disabled={processing}
+            <Button variant="outline" onClick={() => setActionDialog(null)}>Cancel</Button>
+            <Button onClick={handleAction} disabled={processing}
               className={
-                actionDialog?.action === "APPROVE"
-                  ? "bg-green-600 hover:bg-green-700"
-                  : actionDialog?.action === "REJECT"
-                    ? "bg-red-600 hover:bg-red-700"
-                    : ""
-              }
-            >
+                actionDialog?.action === "APPROVE" ? "bg-green-600 hover:bg-green-700" :
+                actionDialog?.action === "REJECT" ? "bg-red-600 hover:bg-red-700" : ""
+              }>
               {processing ? "Processing..." : `Confirm ${actionDialog?.action}`}
             </Button>
           </DialogFooter>
@@ -316,19 +323,12 @@ export function ListingsTable({
       </Dialog>
 
       {/* Detail Dialog */}
-      <Dialog
-        open={!!detailDialog}
-        onOpenChange={() => setDetailDialog(null)}
-      >
+      <Dialog open={!!detailDialog} onOpenChange={() => setDetailDialog(null)}>
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-center gap-3">
               {detailDialog?.logoUrl ? (
-                <img
-                  src={detailDialog.logoUrl}
-                  alt=""
-                  className="w-14 h-14 object-contain border rounded shrink-0"
-                />
+                <img src={detailDialog.logoUrl} alt="" className="w-14 h-14 object-contain border rounded shrink-0" />
               ) : (
                 <div className="w-14 h-14 bg-amber-50 border rounded flex items-center justify-center shrink-0">
                   <Building2 className="w-7 h-7 text-amber-300" />
@@ -345,9 +345,7 @@ export function ListingsTable({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <span className="text-gray-500">Category</span>
-                <span>
-                  {detailDialog.category.name} ({detailDialog.category.group.name})
-                </span>
+                <span>{detailDialog.category.name} ({detailDialog.category.group.name})</span>
               </div>
               {detailDialog.description && (
                 <div>
@@ -375,10 +373,7 @@ export function ListingsTable({
               )}
               <div className="grid grid-cols-2 gap-2">
                 <span className="text-gray-500">Address</span>
-                <span>
-                  {detailDialog.streetAddress}, {detailDialog.city},{" "}
-                  {detailDialog.state} {detailDialog.zipCode}
-                </span>
+                <span>{detailDialog.streetAddress}, {detailDialog.city}, {detailDialog.state} {detailDialog.zipCode}</span>
               </div>
               {detailDialog.website && (
                 <div className="grid grid-cols-2 gap-2">
@@ -429,6 +424,153 @@ export function ListingsTable({
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editDialog} onOpenChange={() => { setEditDialog(null); setEditForm(null); }}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit: {editDialog?.businessName}</DialogTitle>
+          </DialogHeader>
+          {editForm && (
+            <div className="space-y-5 py-2">
+              {/* Business Info */}
+              <div>
+                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Business Info</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="col-span-2">
+                    <Label>Business Name</Label>
+                    <Input value={editForm.businessName} onChange={set("businessName")} />
+                  </div>
+                  <div className="col-span-2">
+                    <Label>Category</Label>
+                    <select
+                      value={editForm.categoryId}
+                      onChange={set("categoryId")}
+                      className="w-full border rounded-md px-3 py-2 text-sm"
+                    >
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.group.name} → {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-span-2">
+                    <Label>Description</Label>
+                    <Textarea value={editForm.description} onChange={set("description")} rows={3} />
+                  </div>
+                  <div>
+                    <Label>Website</Label>
+                    <Input value={editForm.website} onChange={set("website")} placeholder="https://" />
+                  </div>
+                  <div>
+                    <Label>Year Established</Label>
+                    <Input type="number" value={editForm.yearEstablished} onChange={set("yearEstablished")} placeholder="e.g. 2010" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Contact */}
+              <div>
+                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Contact</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Contact Name</Label>
+                    <Input value={editForm.contactName} onChange={set("contactName")} />
+                  </div>
+                  <div>
+                    <Label>Email</Label>
+                    <Input type="email" value={editForm.contactEmail} onChange={set("contactEmail")} />
+                  </div>
+                  <div>
+                    <Label>Phone</Label>
+                    <Input value={editForm.contactPhone} onChange={set("contactPhone")} />
+                  </div>
+                  <div>
+                    <Label>WhatsApp</Label>
+                    <Input value={editForm.contactWhatsApp} onChange={set("contactWhatsApp")} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Address */}
+              <div>
+                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Address</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="col-span-2">
+                    <Label>Street Address</Label>
+                    <Input value={editForm.streetAddress} onChange={set("streetAddress")} />
+                  </div>
+                  <div>
+                    <Label>City</Label>
+                    <Input value={editForm.city} onChange={set("city")} />
+                  </div>
+                  <div>
+                    <Label>State</Label>
+                    <Input value={editForm.state} onChange={set("state")} />
+                  </div>
+                  <div>
+                    <Label>Zip Code</Label>
+                    <Input value={editForm.zipCode} onChange={set("zipCode")} />
+                  </div>
+                  <div>
+                    <Label>Country</Label>
+                    <Input value={editForm.country} onChange={set("country")} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Additional */}
+              <div>
+                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Additional Info</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Languages</Label>
+                    <Input value={editForm.languages} onChange={set("languages")} placeholder="e.g. English, Bengali" />
+                  </div>
+                  <div>
+                    <Label>Business Hours</Label>
+                    <Input value={editForm.businessHours} onChange={set("businessHours")} placeholder="e.g. Mon–Fri 9am–6pm" />
+                  </div>
+                  <div className="col-span-2">
+                    <Label>Services</Label>
+                    <Textarea value={editForm.services} onChange={set("services")} rows={3} placeholder="List services or specialties..." />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Media */}
+              <div>
+                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Social Media</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>Facebook</Label>
+                    <Input value={editForm.facebookUrl} onChange={set("facebookUrl")} placeholder="https://facebook.com/..." />
+                  </div>
+                  <div>
+                    <Label>Instagram</Label>
+                    <Input value={editForm.instagramUrl} onChange={set("instagramUrl")} placeholder="https://instagram.com/..." />
+                  </div>
+                  <div>
+                    <Label>LinkedIn</Label>
+                    <Input value={editForm.linkedInUrl} onChange={set("linkedInUrl")} placeholder="https://linkedin.com/..." />
+                  </div>
+                  <div>
+                    <Label>YouTube</Label>
+                    <Input value={editForm.youtubeUrl} onChange={set("youtubeUrl")} placeholder="https://youtube.com/..." />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setEditDialog(null); setEditForm(null); }}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="bg-amber-600 hover:bg-amber-700">
+              {saving ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

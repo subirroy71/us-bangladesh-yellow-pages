@@ -16,7 +16,7 @@ export default async function AdminListingsPage({ searchParams }: Props) {
 
   const where = status ? { status } : {};
 
-  const [listings, total] = await Promise.all([
+  const [listings, total, categories] = await Promise.all([
     prisma.listing.findMany({
       where,
       include: { category: { include: { group: true } } },
@@ -25,6 +25,11 @@ export default async function AdminListingsPage({ searchParams }: Props) {
       take: pageSize,
     }),
     prisma.listing.count({ where }),
+    prisma.category.findMany({
+      where: { isActive: true },
+      include: { group: true },
+      orderBy: [{ group: { sortOrder: "asc" } }, { sortOrder: "asc" }],
+    }),
   ]);
 
   return (
@@ -38,6 +43,7 @@ export default async function AdminListingsPage({ searchParams }: Props) {
         page={page}
         pageSize={pageSize}
         currentStatus={status || "ALL"}
+        categories={categories}
       />
     </div>
   );
