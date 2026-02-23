@@ -83,6 +83,13 @@ export async function PUT(
         zipCode: data.zipCode,
         country: data.country,
         logoUrl: data.logoUrl || null,
+        facebookUrl: data.facebookUrl || null,
+        instagramUrl: data.instagramUrl || null,
+        linkedInUrl: data.linkedInUrl || null,
+        youtubeUrl: data.youtubeUrl || null,
+        languages: data.languages || null,
+        services: data.services || null,
+        businessHours: data.businessHours || null,
         status: "PENDING", // Reset to pending on edit
         editTokenUsedAt: new Date(),
         adminNotes: null,

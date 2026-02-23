@@ -53,6 +53,13 @@ export function EditFormClient({ token, categories }: Props) {
           zipCode: listing.zipCode,
           country: listing.country,
           logoUrl: listing.logoUrl || "",
+          facebookUrl: listing.facebookUrl || "",
+          instagramUrl: listing.instagramUrl || "",
+          linkedInUrl: listing.linkedInUrl || "",
+          youtubeUrl: listing.youtubeUrl || "",
+          languages: listing.languages || "",
+          services: listing.services || "",
+          businessHours: listing.businessHours || "",
         });
       } catch {
         setError("Failed to load listing");

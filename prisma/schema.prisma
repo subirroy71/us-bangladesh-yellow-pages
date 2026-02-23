@@ -100,6 +100,17 @@ model Listing {
   // Logo
   logoUrl          String?
 
+  // Online presence
+  facebookUrl      String?
+  instagramUrl     String?
+  linkedInUrl      String?
+  youtubeUrl       String?
+
+  // Additional info
+  languages        String?
+  services         String?       @db.Text
+  businessHours    String?
+
   // Edit token
   editToken        String        @unique
   editTokenUsedAt  DateTime?

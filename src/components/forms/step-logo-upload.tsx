@@ -2,9 +2,11 @@
 
 import { useFormStore } from "@/stores/form-store";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { useState, useRef } from "react";
-import { X, ImageIcon } from "lucide-react";
+import { X, ImageIcon, Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -67,7 +69,9 @@ export function StepLogoUpload() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+
+      {/* Logo */}
       <div>
         <Label>Business Logo (optional)</Label>
         <p className="text-sm text-gray-500 mb-3">
@@ -121,6 +125,82 @@ export function StepLogoUpload() {
         />
 
         {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+      </div>
+
+      {/* Social Media */}
+      <div>
+        <h3 className="text-sm font-medium text-gray-700 mb-3">Social Media (optional)</h3>
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Facebook className="w-4 h-4 text-blue-600 shrink-0" />
+            <Input
+              value={data.facebookUrl}
+              onChange={(e) => updateData({ facebookUrl: e.target.value })}
+              placeholder="https://facebook.com/yourbusiness"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Instagram className="w-4 h-4 text-pink-500 shrink-0" />
+            <Input
+              value={data.instagramUrl}
+              onChange={(e) => updateData({ instagramUrl: e.target.value })}
+              placeholder="https://instagram.com/yourbusiness"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Linkedin className="w-4 h-4 text-blue-700 shrink-0" />
+            <Input
+              value={data.linkedInUrl}
+              onChange={(e) => updateData({ linkedInUrl: e.target.value })}
+              placeholder="https://linkedin.com/company/yourbusiness"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <Youtube className="w-4 h-4 text-red-600 shrink-0" />
+            <Input
+              value={data.youtubeUrl}
+              onChange={(e) => updateData({ youtubeUrl: e.target.value })}
+              placeholder="https://youtube.com/@yourbusiness"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Languages */}
+      <div>
+        <Label htmlFor="languages">Languages Spoken (optional)</Label>
+        <Input
+          id="languages"
+          value={data.languages}
+          onChange={(e) => updateData({ languages: e.target.value })}
+          placeholder="e.g. English, Bengali"
+          className="mt-1"
+        />
+      </div>
+
+      {/* Services */}
+      <div>
+        <Label htmlFor="services">Services / Specialties (optional)</Label>
+        <Textarea
+          id="services"
+          value={data.services}
+          onChange={(e) => updateData({ services: e.target.value })}
+          placeholder="e.g. Tax filing, Accounting, Business registration, Notary"
+          rows={3}
+          className="mt-1"
+        />
+      </div>
+
+      {/* Business Hours */}
+      <div>
+        <Label htmlFor="businessHours">Business Hours (optional)</Label>
+        <Input
+          id="businessHours"
+          value={data.businessHours}
+          onChange={(e) => updateData({ businessHours: e.target.value })}
+          placeholder="e.g. Mon–Fri: 9am–6pm, Sat: 10am–4pm, Sun: Closed"
+          className="mt-1"
+        />
       </div>
 
       <div className="flex justify-between pt-4">

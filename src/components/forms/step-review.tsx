@@ -103,13 +103,24 @@ export function StepReview({ categories }: Props) {
         <Field label="Country" value={data.country} />
       </Section>
 
-      {data.logoUrl && (
-        <Section title="Logo">
-          <img
-            src={data.logoUrl}
-            alt="Business logo"
-            className="w-24 h-24 object-contain border rounded"
-          />
+      {(data.logoUrl || data.facebookUrl || data.instagramUrl || data.linkedInUrl || data.youtubeUrl || data.languages || data.services || data.businessHours) && (
+        <Section title="Details">
+          {data.logoUrl && (
+            <div className="mb-3">
+              <img
+                src={data.logoUrl}
+                alt="Business logo"
+                className="w-24 h-24 object-contain border rounded"
+              />
+            </div>
+          )}
+          <Field label="Facebook" value={data.facebookUrl} />
+          <Field label="Instagram" value={data.instagramUrl} />
+          <Field label="LinkedIn" value={data.linkedInUrl} />
+          <Field label="YouTube" value={data.youtubeUrl} />
+          <Field label="Languages" value={data.languages} />
+          <Field label="Services" value={data.services} />
+          <Field label="Business Hours" value={data.businessHours} />
         </Section>
       )}
 

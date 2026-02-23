@@ -6,7 +6,7 @@ const steps = [
   { number: 1, label: "Business Info" },
   { number: 2, label: "Contact" },
   { number: 3, label: "Address" },
-  { number: 4, label: "Logo" },
+  { number: 4, label: "Details" },
   { number: 5, label: "Review" },
 ];
 

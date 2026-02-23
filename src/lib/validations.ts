@@ -62,11 +62,20 @@ export const addressSchema = z.object({
   country: z.string().default("United States"),
 });
 
+const urlOptional = z.string().url("Please enter a valid URL").optional().or(z.literal(""));
+
 export const fullListingSchema = businessInfoSchema
   .merge(contactInfoSchema)
   .merge(addressSchema)
   .extend({
     logoUrl: z.string().optional().or(z.literal("")),
+    facebookUrl: urlOptional,
+    instagramUrl: urlOptional,
+    linkedInUrl: urlOptional,
+    youtubeUrl: urlOptional,
+    languages: z.string().max(200).optional().or(z.literal("")),
+    services: z.string().max(2000).optional().or(z.literal("")),
+    businessHours: z.string().max(500).optional().or(z.literal("")),
   });
 
 export type BusinessInfoData = z.infer<typeof businessInfoSchema>;

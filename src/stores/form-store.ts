@@ -21,8 +21,15 @@ export interface FormData {
   zipCode: string;
   country: string;
 
-  // Step 4: Logo
+  // Step 4: Logo & Details
   logoUrl: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  linkedInUrl: string;
+  youtubeUrl: string;
+  languages: string;
+  services: string;
+  businessHours: string;
 }
 
 interface FormStore {
@@ -49,6 +56,13 @@ const initialData: FormData = {
   zipCode: "",
   country: "United States",
   logoUrl: "",
+  facebookUrl: "",
+  instagramUrl: "",
+  linkedInUrl: "",
+  youtubeUrl: "",
+  languages: "",
+  services: "",
+  businessHours: "",
 };
 
 export const useFormStore = create<FormStore>((set) => ({
