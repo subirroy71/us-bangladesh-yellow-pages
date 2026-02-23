@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +18,17 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
   const error = searchParams.get("error");
+  const router = useRouter();
+
+  // If already signed in, redirect immediately
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        router.replace(redirect);
+      }
+    });
+  }, [redirect, router]);
 
   const handleGoogleLogin = async () => {
     const supabase = createClient();

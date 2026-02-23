@@ -3,6 +3,7 @@ import { requireDirectoryAccess } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { DirectoryList } from "@/components/directory/directory-list";
 import { DirectorySearch } from "@/components/directory/directory-search";
+import { DirectoryHeader } from "@/components/directory/directory-header";
 import { Watermark } from "@/components/directory/watermark";
 import { Prisma } from "@prisma/client";
 
@@ -93,6 +94,7 @@ export default async function DirectoryPage({ searchParams }: Props) {
   return (
     <div className="min-h-screen bg-gray-50 relative">
       <Watermark name={profile.name || ""} email={profile.email} />
+      <DirectoryHeader userName={profile.name || profile.email} />
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="mb-6">

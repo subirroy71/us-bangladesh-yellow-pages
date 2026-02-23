@@ -2,8 +2,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, Send, Shield, Users } from "lucide-react";
+import { getUserProfile } from "@/lib/auth";
+import { SignedInHeader } from "@/components/home-header";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const profile = await getUserProfile();
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
       {/* Header */}
@@ -15,17 +19,23 @@ export default function HomePage() {
               Yellow Pages <span className="text-amber-600">2026</span>
             </span>
           </div>
-          <div className="flex gap-2">
-            <Link href="/auth/login">
-              <Button variant="outline" size="sm">
-                Sign In
-              </Button>
-            </Link>
-            <Link href="/submit">
-              <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
-                Submit Listing
-              </Button>
-            </Link>
+          <div className="flex gap-2 items-center">
+            {profile ? (
+              <SignedInHeader userName={profile.name || profile.email} />
+            ) : (
+              <>
+                <Link href="/auth/login">
+                  <Button variant="outline" size="sm">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/submit">
+                  <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
+                    Submit Listing
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -48,7 +58,7 @@ export default function HomePage() {
               Submit Your Business
             </Button>
           </Link>
-          <Link href="/auth/login?redirect=/directory">
+          <Link href="/directory">
             <Button size="lg" variant="outline">
               <BookOpen className="w-4 h-4 mr-2" />
               Browse Directory
