@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     where: { supabaseId: user.id },
   });
 
-  if (!adminProfile || adminProfile.role !== "ADMIN") {
+  if (!adminProfile || (adminProfile.role !== "ADMIN" && adminProfile.role !== "SUPER_ADMIN")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
