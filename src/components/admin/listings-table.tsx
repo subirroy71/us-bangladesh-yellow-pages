@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { CheckCircle, XCircle, Archive, Eye } from "lucide-react";
+import { CheckCircle, XCircle, Archive, Eye, Building2 } from "lucide-react";
 import type { ListingWithCategory } from "@/types";
 
 interface Props {
@@ -322,7 +322,20 @@ export function ListingsTable({
       >
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{detailDialog?.businessName}</DialogTitle>
+            <div className="flex items-center gap-3">
+              {detailDialog?.logoUrl ? (
+                <img
+                  src={detailDialog.logoUrl}
+                  alt=""
+                  className="w-14 h-14 object-contain border rounded shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 bg-amber-50 border rounded flex items-center justify-center shrink-0">
+                  <Building2 className="w-7 h-7 text-amber-300" />
+                </div>
+              )}
+              <DialogTitle>{detailDialog?.businessName}</DialogTitle>
+            </div>
           </DialogHeader>
           {detailDialog && (
             <div className="space-y-3 text-sm">
@@ -370,17 +383,42 @@ export function ListingsTable({
               {detailDialog.website && (
                 <div className="grid grid-cols-2 gap-2">
                   <span className="text-gray-500">Website</span>
-                  <span>{detailDialog.website}</span>
+                  <span className="break-all">{detailDialog.website}</span>
                 </div>
               )}
-              {detailDialog.logoUrl && (
+              {detailDialog.yearEstablished && (
+                <div className="grid grid-cols-2 gap-2">
+                  <span className="text-gray-500">Est.</span>
+                  <span>{detailDialog.yearEstablished}</span>
+                </div>
+              )}
+              {detailDialog.services && (
                 <div>
-                  <span className="text-gray-500">Logo</span>
-                  <img
-                    src={detailDialog.logoUrl}
-                    alt="Logo"
-                    className="w-20 h-20 object-contain border rounded mt-1"
-                  />
+                  <span className="text-gray-500">Services</span>
+                  <p className="mt-1">{detailDialog.services}</p>
+                </div>
+              )}
+              {detailDialog.languages && (
+                <div className="grid grid-cols-2 gap-2">
+                  <span className="text-gray-500">Languages</span>
+                  <span>{detailDialog.languages}</span>
+                </div>
+              )}
+              {detailDialog.businessHours && (
+                <div className="grid grid-cols-2 gap-2">
+                  <span className="text-gray-500">Hours</span>
+                  <span>{detailDialog.businessHours}</span>
+                </div>
+              )}
+              {(detailDialog.facebookUrl || detailDialog.instagramUrl || detailDialog.linkedInUrl || detailDialog.youtubeUrl) && (
+                <div>
+                  <span className="text-gray-500">Social Media</span>
+                  <div className="mt-1 space-y-1">
+                    {detailDialog.facebookUrl && <p className="break-all text-blue-600">{detailDialog.facebookUrl}</p>}
+                    {detailDialog.instagramUrl && <p className="break-all text-pink-500">{detailDialog.instagramUrl}</p>}
+                    {detailDialog.linkedInUrl && <p className="break-all text-blue-700">{detailDialog.linkedInUrl}</p>}
+                    {detailDialog.youtubeUrl && <p className="break-all text-red-600">{detailDialog.youtubeUrl}</p>}
+                  </div>
                 </div>
               )}
               {detailDialog.adminNotes && (

@@ -45,7 +45,8 @@ describe("getGroupedCategories", () => {
   });
 
   it("maps groups and categories to the correct shape", async () => {
-    mockFindMany.mockResolvedValue([
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (mockFindMany as any).mockResolvedValue([
       {
         id: "g1",
         name: "Food & Restaurants",
