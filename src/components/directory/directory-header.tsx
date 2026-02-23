@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, LogOut, Home } from "lucide-react";
+import { BookOpen, LogOut, Home, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
 interface Props {
-  userName: string;
+  userName?: string;
 }
 
 export function DirectoryHeader({ userName }: Props) {
@@ -35,11 +35,22 @@ export function DirectoryHeader({ userName }: Props) {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-500 hidden sm:block">{userName}</span>
-          <Button variant="outline" size="sm" onClick={handleSignOut}>
-            <LogOut className="w-4 h-4 mr-1" />
-            Sign Out
-          </Button>
+          {userName ? (
+            <>
+              <span className="text-sm text-gray-500 hidden sm:block">{userName}</span>
+              <Button variant="outline" size="sm" onClick={handleSignOut}>
+                <LogOut className="w-4 h-4 mr-1" />
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <Link href="/auth/login?redirect=/directory">
+              <Button variant="outline" size="sm">
+                <LogIn className="w-4 h-4 mr-1" />
+                Sign In for Full Access
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     </header>

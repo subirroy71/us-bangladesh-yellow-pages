@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Globe, Building2 } from "lucide-react";
+import { MapPin, Phone, Globe, Building2, Lock } from "lucide-react";
 import type { ListingWithCategory } from "@/types";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
   page: number;
   pageSize: number;
   searchParams: Record<string, string | undefined>;
+  isAuthenticated: boolean;
 }
 
 export function DirectoryList({
@@ -21,6 +22,7 @@ export function DirectoryList({
   page,
   pageSize,
   searchParams,
+  isAuthenticated,
 }: Props) {
   const router = useRouter();
   const totalPages = Math.ceil(total / pageSize);
@@ -49,64 +51,111 @@ export function DirectoryList({
 
   return (
     <div className="select-none">
+      {!isAuthenticated && (
+        <div className="mb-4 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+          Sign in to see full contact details, address, website and more.
+        </div>
+      )}
+
       <p className="text-sm text-gray-500 mb-4">
         Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}{" "}
         of {total} businesses
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {listings.map((listing) => (
-          <Link
-            key={listing.id}
-            href={`/directory/${listing.id}`}
-            className="block"
-          >
-            <Card className="hover:shadow-md transition-shadow h-full">
-              <CardContent className="pt-4">
-                <div className="flex gap-4">
-                  {listing.logoUrl ? (
-                    <img
-                      src={listing.logoUrl}
-                      alt=""
-                      className="w-16 h-16 object-contain border rounded flex-shrink-0"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div className="w-16 h-16 bg-amber-50 border rounded flex items-center justify-center flex-shrink-0">
-                      <Building2 className="w-8 h-8 text-amber-300" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-gray-900 truncate">
-                      {listing.businessName}
-                    </h3>
-                    <p className="text-sm text-amber-600">
-                      {listing.category.name}
-                    </p>
-                    <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
-                      <MapPin className="w-3 h-3 flex-shrink-0" />
-                      <span className="truncate">
-                        {listing.city}, {listing.state}
-                      </span>
-                    </div>
-                    {listing.contactPhone && (
-                      <div className="flex items-center gap-1 text-sm text-gray-500">
-                        <Phone className="w-3 h-3 flex-shrink-0" />
-                        <span>{listing.contactPhone}</span>
+        {listings.map((listing) =>
+          isAuthenticated ? (
+            <Link
+              key={listing.id}
+              href={`/directory/${listing.id}`}
+              className="block"
+            >
+              <Card className="hover:shadow-md transition-shadow h-full">
+                <CardContent className="pt-4">
+                  <div className="flex gap-4">
+                    {listing.logoUrl ? (
+                      <img
+                        src={listing.logoUrl}
+                        alt=""
+                        className="w-16 h-16 object-contain border rounded flex-shrink-0"
+                        draggable={false}
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-amber-50 border rounded flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-8 h-8 text-amber-300" />
                       </div>
                     )}
-                    {listing.website && (
-                      <div className="flex items-center gap-1 text-sm text-gray-500">
-                        <Globe className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">{listing.website}</span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-gray-900 truncate">
+                        {listing.businessName}
+                      </h3>
+                      <p className="text-sm text-amber-600">
+                        {listing.category.name}
+                      </p>
+                      <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                        <MapPin className="w-3 h-3 flex-shrink-0" />
+                        <span className="truncate">
+                          {listing.city}, {listing.state}
+                        </span>
                       </div>
-                    )}
+                      {listing.contactPhone && (
+                        <div className="flex items-center gap-1 text-sm text-gray-500">
+                          <Phone className="w-3 h-3 flex-shrink-0" />
+                          <span>{listing.contactPhone}</span>
+                        </div>
+                      )}
+                      {listing.website && (
+                        <div className="flex items-center gap-1 text-sm text-gray-500">
+                          <Globe className="w-3 h-3 flex-shrink-0" />
+                          <span className="truncate">{listing.website}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+                </CardContent>
+              </Card>
+            </Link>
+          ) : (
+            <div key={listing.id}>
+              <Card className="h-full">
+                <CardContent className="pt-4">
+                  <div className="flex gap-4">
+                    {listing.logoUrl ? (
+                      <img
+                        src={listing.logoUrl}
+                        alt=""
+                        className="w-16 h-16 object-contain border rounded flex-shrink-0"
+                        draggable={false}
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-amber-50 border rounded flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-8 h-8 text-amber-300" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-gray-900 truncate">
+                        {listing.businessName}
+                      </h3>
+                      <p className="text-sm text-amber-600">
+                        {listing.category.name}
+                      </p>
+                      {listing.contactPhone && (
+                        <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                          <Phone className="w-3 h-3 flex-shrink-0" />
+                          <span>{listing.contactPhone}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1 text-xs text-gray-400 mt-2">
+                        <Lock className="w-3 h-3 flex-shrink-0" />
+                        <span>Sign in to see more</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )
+        )}
       </div>
 
       {/* Pagination */}

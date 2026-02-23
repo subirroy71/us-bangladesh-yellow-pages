@@ -25,15 +25,6 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Protect directory routes at middleware level
-  if (pathname.startsWith("/directory")) {
-    if (!session) {
-      const loginUrl = new URL("/auth/login", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-  }
-
   return response;
 }
 

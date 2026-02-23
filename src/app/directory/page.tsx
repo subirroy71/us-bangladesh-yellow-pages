@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireDirectoryAccess } from "@/lib/auth";
+import { getUserProfile } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { DirectoryList } from "@/components/directory/directory-list";
 import { DirectorySearch } from "@/components/directory/directory-search";
@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default async function DirectoryPage({ searchParams }: Props) {
-  const { user, profile } = await requireDirectoryAccess();
+  const profile = await getUserProfile();
 
   const query = searchParams.query || "";
   const categoryId = searchParams.categoryId || "";
@@ -74,27 +74,33 @@ export default async function DirectoryPage({ searchParams }: Props) {
     }),
   ]);
 
-  // Audit log
-  const auditAction = query || categoryId || city || state ? "SEARCH" : "VIEW_DIRECTORY";
-  await logAudit({
-    action: auditAction,
-    actorId: user.id,
-    actorEmail: profile.email,
-    resource: "directory",
-    metadata: {
-      query: query || null,
-      categoryId: categoryId || null,
-      city: city || null,
-      state: state || null,
-      page,
-      resultsCount: total,
-    },
-  });
+  // Audit log only for authenticated users
+  if (profile) {
+    const auditAction = query || categoryId || city || state ? "SEARCH" : "VIEW_DIRECTORY";
+    await logAudit({
+      action: auditAction,
+      actorId: profile.supabaseId,
+      actorEmail: profile.email,
+      resource: "directory",
+      metadata: {
+        query: query || null,
+        categoryId: categoryId || null,
+        city: city || null,
+        state: state || null,
+        page,
+        resultsCount: total,
+      },
+    });
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 relative">
-      <Watermark name={profile.name || ""} email={profile.email} />
-      <DirectoryHeader userName={profile.name || profile.email} />
+      {profile && <Watermark name={profile.name || ""} email={profile.email} />}
+      {profile ? (
+        <DirectoryHeader userName={profile.name || profile.email} />
+      ) : (
+        <DirectoryHeader />
+      )}
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="mb-6">
@@ -126,13 +132,16 @@ export default async function DirectoryPage({ searchParams }: Props) {
           page={page}
           pageSize={pageSize}
           searchParams={searchParams}
+          isAuthenticated={!!profile}
         />
       </div>
 
       {/* Footer watermark bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900/80 text-white text-xs text-center py-1 z-50 pointer-events-none print:hidden">
-        Viewed by: {profile.name || profile.email} ({profile.email})
-      </div>
+      {profile && (
+        <div className="fixed bottom-0 left-0 right-0 bg-gray-900/80 text-white text-xs text-center py-1 z-50 pointer-events-none print:hidden">
+          Viewed by: {profile.name || profile.email} ({profile.email})
+        </div>
+      )}
     </div>
   );
 }

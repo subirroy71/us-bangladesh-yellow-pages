@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { requireDirectoryAccess } from "@/lib/auth";
+import { getUserProfile } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { notFound } from "next/navigation";
 import { Watermark } from "@/components/directory/watermark";
+import { DirectoryHeader } from "@/components/directory/directory-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ import {
   Instagram,
   Linkedin,
   Youtube,
+  Lock,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -29,7 +31,7 @@ interface Props {
 }
 
 export default async function ListingDetailPage({ params }: Props) {
-  const { user, profile } = await requireDirectoryAccess();
+  const profile = await getUserProfile();
 
   const listing = await prisma.listing.findUnique({
     where: { id: params.id, status: "APPROVED" },
@@ -40,18 +42,25 @@ export default async function ListingDetailPage({ params }: Props) {
     notFound();
   }
 
-  await logAudit({
-    action: "VIEW_LISTING_DETAIL",
-    actorId: user.id,
-    actorEmail: profile.email,
-    resource: "listing",
-    resourceId: listing.id,
-    metadata: { businessName: listing.businessName },
-  });
+  if (profile) {
+    await logAudit({
+      action: "VIEW_LISTING_DETAIL",
+      actorId: profile.supabaseId,
+      actorEmail: profile.email,
+      resource: "listing",
+      resourceId: listing.id,
+      metadata: { businessName: listing.businessName },
+    });
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 relative">
-      <Watermark name={profile.name || ""} email={profile.email} />
+      {profile && <Watermark name={profile.name || ""} email={profile.email} />}
+      {profile ? (
+        <DirectoryHeader userName={profile.name || profile.email} />
+      ) : (
+        <DirectoryHeader />
+      )}
 
       <div className="max-w-3xl mx-auto px-4 py-8">
         <Link href="/directory">
@@ -94,124 +103,145 @@ export default async function ListingDetailPage({ params }: Props) {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            {listing.description && (
-              <div>
-                <h3 className="font-medium text-gray-700 mb-1">About</h3>
-                <p className="text-gray-600">{listing.description}</p>
-              </div>
-            )}
-
-            <div>
-              <h3 className="font-medium text-gray-700 mb-2">
-                Contact Information
-              </h3>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Building2 className="w-4 h-4 text-gray-400" />
-                  <span>{listing.contactName}</span>
-                </div>
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Phone className="w-4 h-4 text-gray-400" />
-                  <span>{listing.contactPhone}</span>
-                </div>
-                <div className="flex items-center gap-2 text-gray-600">
-                  <Mail className="w-4 h-4 text-gray-400" />
-                  <span>{listing.contactEmail}</span>
-                </div>
-                {listing.contactWhatsApp && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <MessageCircle className="w-4 h-4 text-gray-400" />
-                    <span>WhatsApp: {listing.contactWhatsApp}</span>
-                  </div>
-                )}
-                {listing.website && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Globe className="w-4 h-4 text-gray-400" />
-                    <span>{listing.website}</span>
-                  </div>
-                )}
-              </div>
+            {/* Phone is always visible */}
+            <div className="flex items-center gap-2 text-gray-600">
+              <Phone className="w-4 h-4 text-gray-400" />
+              <span>{listing.contactPhone}</span>
             </div>
 
-            {listing.services && (
-              <div>
-                <h3 className="font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Briefcase className="w-4 h-4" /> Services
-                </h3>
-                <p className="text-gray-600">{listing.services}</p>
-              </div>
-            )}
-
-            {(listing.languages || listing.businessHours) && (
-              <div className="space-y-2">
-                {listing.languages && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Languages className="w-4 h-4 text-gray-400" />
-                    <span>Languages: {listing.languages}</span>
+            {profile ? (
+              <>
+                {listing.description && (
+                  <div>
+                    <h3 className="font-medium text-gray-700 mb-1">About</h3>
+                    <p className="text-gray-600">{listing.description}</p>
                   </div>
                 )}
-                {listing.businessHours && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Clock className="w-4 h-4 text-gray-400" />
-                    <span>{listing.businessHours}</span>
-                  </div>
-                )}
-              </div>
-            )}
 
-            {(listing.facebookUrl || listing.instagramUrl || listing.linkedInUrl || listing.youtubeUrl) && (
-              <div>
-                <h3 className="font-medium text-gray-700 mb-2">Social Media</h3>
-                <div className="flex flex-wrap gap-3">
-                  {listing.facebookUrl && (
-                    <a href={listing.facebookUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-blue-600 hover:underline">
-                      <Facebook className="w-4 h-4" /> Facebook
-                    </a>
-                  )}
-                  {listing.instagramUrl && (
-                    <a href={listing.instagramUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-pink-500 hover:underline">
-                      <Instagram className="w-4 h-4" /> Instagram
-                    </a>
-                  )}
-                  {listing.linkedInUrl && (
-                    <a href={listing.linkedInUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-blue-700 hover:underline">
-                      <Linkedin className="w-4 h-4" /> LinkedIn
-                    </a>
-                  )}
-                  {listing.youtubeUrl && (
-                    <a href={listing.youtubeUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-red-600 hover:underline">
-                      <Youtube className="w-4 h-4" /> YouTube
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div>
-              <h3 className="font-medium text-gray-700 mb-2">Address</h3>
-              <div className="flex items-start gap-2 text-gray-600">
-                <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
-                  <p>{listing.streetAddress}</p>
-                  <p>
-                    {listing.city}, {listing.state} {listing.zipCode}
-                  </p>
-                  <p>{listing.country}</p>
+                  <h3 className="font-medium text-gray-700 mb-2">
+                    Contact Information
+                  </h3>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Building2 className="w-4 h-4 text-gray-400" />
+                      <span>{listing.contactName}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Mail className="w-4 h-4 text-gray-400" />
+                      <span>{listing.contactEmail}</span>
+                    </div>
+                    {listing.contactWhatsApp && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <MessageCircle className="w-4 h-4 text-gray-400" />
+                        <span>WhatsApp: {listing.contactWhatsApp}</span>
+                      </div>
+                    )}
+                    {listing.website && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Globe className="w-4 h-4 text-gray-400" />
+                        <span>{listing.website}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {listing.services && (
+                  <div>
+                    <h3 className="font-medium text-gray-700 mb-1 flex items-center gap-1">
+                      <Briefcase className="w-4 h-4" /> Services
+                    </h3>
+                    <p className="text-gray-600">{listing.services}</p>
+                  </div>
+                )}
+
+                {(listing.languages || listing.businessHours) && (
+                  <div className="space-y-2">
+                    {listing.languages && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Languages className="w-4 h-4 text-gray-400" />
+                        <span>Languages: {listing.languages}</span>
+                      </div>
+                    )}
+                    {listing.businessHours && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Clock className="w-4 h-4 text-gray-400" />
+                        <span>{listing.businessHours}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {(listing.facebookUrl || listing.instagramUrl || listing.linkedInUrl || listing.youtubeUrl) && (
+                  <div>
+                    <h3 className="font-medium text-gray-700 mb-2">Social Media</h3>
+                    <div className="flex flex-wrap gap-3">
+                      {listing.facebookUrl && (
+                        <a href={listing.facebookUrl} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-sm text-blue-600 hover:underline">
+                          <Facebook className="w-4 h-4" /> Facebook
+                        </a>
+                      )}
+                      {listing.instagramUrl && (
+                        <a href={listing.instagramUrl} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-sm text-pink-500 hover:underline">
+                          <Instagram className="w-4 h-4" /> Instagram
+                        </a>
+                      )}
+                      {listing.linkedInUrl && (
+                        <a href={listing.linkedInUrl} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-sm text-blue-700 hover:underline">
+                          <Linkedin className="w-4 h-4" /> LinkedIn
+                        </a>
+                      )}
+                      {listing.youtubeUrl && (
+                        <a href={listing.youtubeUrl} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-sm text-red-600 hover:underline">
+                          <Youtube className="w-4 h-4" /> YouTube
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <h3 className="font-medium text-gray-700 mb-2">Address</h3>
+                  <div className="flex items-start gap-2 text-gray-600">
+                    <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+                    <div>
+                      <p>{listing.streetAddress}</p>
+                      <p>
+                        {listing.city}, {listing.state} {listing.zipCode}
+                      </p>
+                      <p>{listing.country}</p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center space-y-3">
+                <Lock className="w-8 h-8 text-gray-400 mx-auto" />
+                <div>
+                  <p className="font-semibold text-gray-800">Sign in to see full details</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Contact name · Email · Address · Website · Social media
+                  </p>
+                </div>
+                <Link href={`/auth/login?redirect=/directory/${listing.id}`}>
+                  <Button className="mt-2">Sign In with Google</Button>
+                </Link>
               </div>
-            </div>
+            )}
           </CardContent>
         </Card>
       </div>
 
       {/* Footer watermark bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900/80 text-white text-xs text-center py-1 z-50 pointer-events-none print:hidden">
-        Viewed by: {profile.name || profile.email} ({profile.email})
-      </div>
+      {profile && (
+        <div className="fixed bottom-0 left-0 right-0 bg-gray-900/80 text-white text-xs text-center py-1 z-50 pointer-events-none print:hidden">
+          Viewed by: {profile.name || profile.email} ({profile.email})
+        </div>
+      )}
     </div>
   );
 }
