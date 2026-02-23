@@ -173,8 +173,12 @@ describe("addressSchema", () => {
   });
 
   it("defaults country to United States when omitted", () => {
-    const { country: _country, ...withoutCountry } = valid;
-    const result = addressSchema.safeParse(withoutCountry);
+    const result = addressSchema.safeParse({
+      streetAddress: valid.streetAddress,
+      city: valid.city,
+      state: valid.state,
+      zipCode: valid.zipCode,
+    });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.country).toBe("United States");
   });
