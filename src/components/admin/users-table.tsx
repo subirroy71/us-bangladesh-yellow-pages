@@ -21,41 +21,40 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { UserPlus, Ban } from "lucide-react";
-import type { AccessGrantWithUsers } from "@/types";
+import { UserPlus, Ban, ShieldCheck } from "lucide-react";
+import type { UserWithGrant } from "@/types";
 
 interface Props {
-  grants: AccessGrantWithUsers[];
+  users: UserWithGrant[];
+  adminId: string;
 }
 
-export function UsersTable({ grants }: Props) {
+export function UsersTable({ users, adminId }: Props) {
   const router = useRouter();
-  const [grantDialog, setGrantDialog] = useState(false);
-  const [selectedEmail, setSelectedEmail] = useState("");
+  const [grantDialog, setGrantDialog] = useState<UserWithGrant | null>(null);
   const [expiresAt, setExpiresAt] = useState("");
   const [reason, setReason] = useState("");
   const [processing, setProcessing] = useState(false);
 
-  const handleGrant = async () => {
-    if (!selectedEmail) return;
-    setProcessing(true);
+  const hasActiveGrant = (user: UserWithGrant) => user.accessGrants.length > 0;
 
+  const handleGrant = async () => {
+    if (!grantDialog) return;
+    setProcessing(true);
     try {
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "GRANT",
-          email: selectedEmail,
+          email: grantDialog.email,
           expiresAt: expiresAt || null,
           reason,
         }),
       });
-
       if (res.ok) {
         router.refresh();
-        setGrantDialog(false);
-        setSelectedEmail("");
+        setGrantDialog(null);
         setExpiresAt("");
         setReason("");
       }
@@ -64,40 +63,21 @@ export function UsersTable({ grants }: Props) {
     }
   };
 
-  const handleRevoke = async (grantId: string) => {
+  const handleRevoke = async (email: string) => {
     const res = await fetch("/api/admin/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "REVOKE",
-        grantId,
-      }),
+      body: JSON.stringify({ action: "REVOKE_BY_EMAIL", email }),
     });
-
-    if (res.ok) {
-      router.refresh();
-    }
-  };
-
-  const isActive = (grant: AccessGrantWithUsers) => {
-    if (grant.revokedAt) return false;
-    if (grant.expiresAt && new Date(grant.expiresAt) < new Date()) return false;
-    return true;
+    if (res.ok) router.refresh();
   };
 
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
         <p className="text-sm text-gray-500">
-          Manage which users can view the directory.
+          {users.length} user{users.length !== 1 ? "s" : ""} have signed in.
         </p>
-        <Button
-          onClick={() => setGrantDialog(true)}
-          className="bg-amber-600 hover:bg-amber-700"
-        >
-          <UserPlus className="w-4 h-4 mr-2" />
-          Grant Access
-        </Button>
       </div>
 
       <div className="border rounded-lg bg-white">
@@ -105,69 +85,78 @@ export function UsersTable({ grants }: Props) {
           <TableHeader>
             <TableRow>
               <TableHead>User</TableHead>
-              <TableHead>Granted By</TableHead>
-              <TableHead>Granted On</TableHead>
-              <TableHead>Expires</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Joined</TableHead>
+              <TableHead>Directory Access</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {grants.length === 0 ? (
+            {users.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center py-8 text-gray-500"
-                >
-                  No access grants yet.
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  No users have signed in yet.
                 </TableCell>
               </TableRow>
             ) : (
-              grants.map((grant) => (
-                <TableRow key={grant.id}>
+              users.map((user) => (
+                <TableRow key={user.id}>
                   <TableCell>
                     <div>
-                      <p className="font-medium">
-                        {grant.grantedTo.name || "—"}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {grant.grantedTo.email}
-                      </p>
+                      <p className="font-medium">{user.name || "—"}</p>
+                      <p className="text-sm text-gray-500">{user.email}</p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {grant.grantedBy.email}
+                  <TableCell>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                      user.role === "ADMIN"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-gray-100 text-gray-800"
+                    }`}>
+                      {user.role}
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm text-gray-500">
-                    {new Date(grant.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-sm text-gray-500">
-                    {grant.expiresAt
-                      ? new Date(grant.expiresAt).toLocaleDateString()
-                      : "Never"}
+                    {new Date(user.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
-                    {isActive(grant) ? (
+                    {user.role === "ADMIN" ? (
+                      <span className="flex items-center gap-1 text-xs text-amber-700">
+                        <ShieldCheck className="w-3 h-3" /> Admin (always)
+                      </span>
+                    ) : hasActiveGrant(user) ? (
                       <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        Active
+                        Granted
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {grant.revokedAt ? "Revoked" : "Expired"}
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        No Access
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
-                    {isActive(grant) && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-600"
-                        onClick={() => handleRevoke(grant.id)}
-                      >
-                        <Ban className="w-4 h-4 mr-1" />
-                        Revoke
-                      </Button>
+                    {user.role !== "ADMIN" && user.id !== adminId && (
+                      hasActiveGrant(user) ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600"
+                          onClick={() => handleRevoke(user.email)}
+                        >
+                          <Ban className="w-4 h-4 mr-1" />
+                          Revoke
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-green-600"
+                          onClick={() => setGrantDialog(user)}
+                        >
+                          <UserPlus className="w-4 h-4 mr-1" />
+                          Grant
+                        </Button>
+                      )
                     )}
                   </TableCell>
                 </TableRow>
@@ -178,25 +167,12 @@ export function UsersTable({ grants }: Props) {
       </div>
 
       {/* Grant Dialog */}
-      <Dialog open={grantDialog} onOpenChange={setGrantDialog}>
+      <Dialog open={!!grantDialog} onOpenChange={() => setGrantDialog(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Grant Directory Access</DialogTitle>
+            <DialogTitle>Grant Access to {grantDialog?.email}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div>
-              <Label htmlFor="email">User Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={selectedEmail}
-                onChange={(e) => setSelectedEmail(e.target.value)}
-                placeholder="user@example.com"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                The user must have signed in at least once with Google.
-              </p>
-            </div>
             <div>
               <Label htmlFor="expires">Expiry Date (optional)</Label>
               <Input
@@ -218,12 +194,12 @@ export function UsersTable({ grants }: Props) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setGrantDialog(false)}>
+            <Button variant="outline" onClick={() => setGrantDialog(null)}>
               Cancel
             </Button>
             <Button
               onClick={handleGrant}
-              disabled={processing || !selectedEmail}
+              disabled={processing}
               className="bg-amber-600 hover:bg-amber-700"
             >
               {processing ? "Granting..." : "Grant Access"}

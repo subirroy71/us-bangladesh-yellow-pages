@@ -136,6 +136,31 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true });
     }
 
+    if (body.action === "REVOKE_BY_EMAIL") {
+      const { email } = body;
+
+      const targetUser = await prisma.userProfile.findUnique({ where: { email } });
+      if (!targetUser) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+
+      await prisma.accessGrant.updateMany({
+        where: { userId: targetUser.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      await logAudit({
+        action: "REVOKE_ACCESS",
+        actorId: user.id,
+        actorEmail: adminProfile.email,
+        resource: "access_grant",
+        metadata: { targetEmail: email, targetUserId: targetUser.id },
+        request,
+      });
+
+      return NextResponse.json({ success: true });
+    }
+
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   } catch (error) {
     console.error("Admin users action error:", error);

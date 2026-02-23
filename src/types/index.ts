@@ -33,6 +33,10 @@ export type AccessGrantWithUsers = AccessGrant & {
   grantedBy: UserProfile;
 };
 
+export type UserWithGrant = UserProfile & {
+  accessGrants: AccessGrant[];
+};
+
 export interface PaginatedResult<T> {
   data: T[];
   total: number;

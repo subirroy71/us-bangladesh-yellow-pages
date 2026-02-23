@@ -3,14 +3,19 @@ import { requireAdmin } from "@/lib/auth";
 import { UsersTable } from "@/components/admin/users-table";
 
 export default async function AdminUsersPage() {
-  await requireAdmin();
+  const { profile: adminProfile } = await requireAdmin();
 
-  const grants = await prisma.accessGrant.findMany({
-    include: {
-      grantedTo: true,
-      grantedBy: true,
-    },
+  const users = await prisma.userProfile.findMany({
     orderBy: { createdAt: "desc" },
+    include: {
+      accessGrants: {
+        where: {
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        },
+        take: 1,
+      },
+    },
   });
 
   return (
@@ -18,7 +23,7 @@ export default async function AdminUsersPage() {
       <h1 className="text-2xl font-bold text-gray-900 mb-6">
         User Access Management
       </h1>
-      <UsersTable grants={grants} />
+      <UsersTable users={users} adminId={adminProfile.id} />
     </div>
   );
 }
