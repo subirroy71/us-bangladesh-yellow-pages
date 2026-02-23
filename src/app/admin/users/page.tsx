@@ -23,7 +23,7 @@ export default async function AdminUsersPage() {
       <h1 className="text-2xl font-bold text-gray-900 mb-6">
         User Access Management
       </h1>
-      <UsersTable users={users} adminId={adminProfile.id} />
+      <UsersTable users={users} adminId={adminProfile.id} isSuperAdmin={adminProfile.role === "SUPER_ADMIN"} />
     </div>
   );
 }

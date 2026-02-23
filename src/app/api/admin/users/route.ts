@@ -136,6 +136,35 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true });
     }
 
+    if (body.action === "SET_ROLE") {
+      if (adminProfile.role !== "SUPER_ADMIN") {
+        return NextResponse.json({ error: "Only Super Admins can change roles" }, { status: 403 });
+      }
+
+      const { email, role } = body;
+      if (!["ADMIN", "VIEWER"].includes(role)) {
+        return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+      }
+
+      const targetUser = await prisma.userProfile.findUnique({ where: { email } });
+      if (!targetUser) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+
+      await prisma.userProfile.update({ where: { email }, data: { role } });
+
+      await logAudit({
+        action: "GRANT_ACCESS",
+        actorId: user.id,
+        actorEmail: adminProfile.email,
+        resource: "user_profile",
+        metadata: { targetEmail: email, newRole: role },
+        request,
+      });
+
+      return NextResponse.json({ success: true });
+    }
+
     if (body.action === "REVOKE_BY_EMAIL") {
       const { email } = body;
 

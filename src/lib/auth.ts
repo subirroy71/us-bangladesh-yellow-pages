@@ -55,7 +55,7 @@ export async function requireAuth() {
 export async function requireAdmin() {
   const { user, profile } = await requireAuth();
 
-  if (profile.role !== "ADMIN") {
+  if (profile.role !== "ADMIN" && profile.role !== "SUPER_ADMIN") {
     redirect("/access-denied");
   }
 
@@ -65,8 +65,8 @@ export async function requireAdmin() {
 export async function requireDirectoryAccess() {
   const { user, profile } = await requireAuth();
 
-  // Admins always have access
-  if (profile.role === "ADMIN") {
+  // Admins and Super Admins always have access
+  if (profile.role === "ADMIN" || profile.role === "SUPER_ADMIN") {
     return { user, profile };
   }
 

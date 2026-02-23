@@ -21,20 +21,30 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { UserPlus, Ban, ShieldCheck } from "lucide-react";
+import { UserPlus, Ban, ShieldCheck, ShieldPlus, ShieldMinus } from "lucide-react";
 import type { UserWithGrant } from "@/types";
 
 interface Props {
   users: UserWithGrant[];
   adminId: string;
+  isSuperAdmin: boolean;
 }
 
-export function UsersTable({ users, adminId }: Props) {
+export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
   const router = useRouter();
   const [grantDialog, setGrantDialog] = useState<UserWithGrant | null>(null);
   const [expiresAt, setExpiresAt] = useState("");
   const [reason, setReason] = useState("");
   const [processing, setProcessing] = useState(false);
+
+  const handleRoleChange = async (email: string, role: "ADMIN" | "VIEWER") => {
+    await fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "SET_ROLE", email, role }),
+    });
+    router.refresh();
+  };
 
   const hasActiveGrant = (user: UserWithGrant) => user.accessGrants.length > 0;
 
@@ -135,29 +145,31 @@ export function UsersTable({ users, adminId }: Props) {
                     )}
                   </TableCell>
                   <TableCell>
-                    {user.role !== "ADMIN" && user.id !== adminId && (
-                      hasActiveGrant(user) ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600"
-                          onClick={() => handleRevoke(user.email)}
-                        >
-                          <Ban className="w-4 h-4 mr-1" />
-                          Revoke
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-green-600"
-                          onClick={() => setGrantDialog(user)}
-                        >
-                          <UserPlus className="w-4 h-4 mr-1" />
-                          Grant
-                        </Button>
-                      )
-                    )}
+                    <div className="flex gap-1 flex-wrap">
+                      {user.role !== "SUPER_ADMIN" && user.id !== adminId && (
+                        <>
+                          {hasActiveGrant(user) ? (
+                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleRevoke(user.email)}>
+                              <Ban className="w-4 h-4 mr-1" />Revoke
+                            </Button>
+                          ) : user.role === "VIEWER" && (
+                            <Button variant="ghost" size="sm" className="text-green-600" onClick={() => setGrantDialog(user)}>
+                              <UserPlus className="w-4 h-4 mr-1" />Grant
+                            </Button>
+                          )}
+                          {isSuperAdmin && user.role === "VIEWER" && (
+                            <Button variant="ghost" size="sm" className="text-amber-600" onClick={() => handleRoleChange(user.email, "ADMIN")}>
+                              <ShieldPlus className="w-4 h-4 mr-1" />Make Admin
+                            </Button>
+                          )}
+                          {isSuperAdmin && user.role === "ADMIN" && (
+                            <Button variant="ghost" size="sm" className="text-gray-600" onClick={() => handleRoleChange(user.email, "VIEWER")}>
+                              <ShieldMinus className="w-4 h-4 mr-1" />Remove Admin
+                            </Button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
