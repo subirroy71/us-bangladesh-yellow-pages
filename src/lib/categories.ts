@@ -13,8 +13,10 @@ import { prisma } from "@/lib/prisma";
 
 export async function getGroupedCategories(): Promise<CategoryGroup[]> {
   const groups = await prisma.categoryGroup.findMany({
+    where: { isActive: true },
     include: {
       categories: {
+        where: { isActive: true },
         orderBy: { sortOrder: "asc" },
       },
     },

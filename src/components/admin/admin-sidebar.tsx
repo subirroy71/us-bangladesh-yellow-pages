@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   List,
+  Layers,
   Users,
   ScrollText,
   LogOut,
@@ -21,6 +22,7 @@ import { useState } from "react";
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/listings", label: "Listings", icon: List },
+  { href: "/admin/categories", label: "Categories", icon: Layers },
   { href: "/admin/users", label: "User Access", icon: Users },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
 ];
