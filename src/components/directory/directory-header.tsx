@@ -21,23 +21,23 @@ export function DirectoryHeader({ userName }: Props) {
   }
 
   return (
-    <header className="border-b bg-white/90 backdrop-blur-sm sticky top-0 z-40">
+    <header className="border-b bg-card/90 backdrop-blur-sm sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
+          <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
             <Home className="w-4 h-4" />
             <span className="text-sm">Home</span>
           </Link>
-          <span className="text-gray-300">|</span>
+          <span className="text-border">|</span>
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-amber-600" />
-            <span className="font-semibold text-gray-900">Business Directory</span>
+            <BookOpen className="w-5 h-5 text-primary" />
+            <span className="font-semibold text-foreground">Business Directory</span>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {userName ? (
             <>
-              <span className="text-sm text-gray-500 hidden sm:block">{userName}</span>
+              <span className="text-sm text-muted-foreground hidden sm:block">{userName}</span>
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 <LogOut className="w-4 h-4 mr-1" />
                 Sign Out

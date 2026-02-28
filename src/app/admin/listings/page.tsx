@@ -34,7 +34,7 @@ export default async function AdminListingsPage({ searchParams }: Props) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
+      <h1 className="text-2xl font-bold text-foreground mb-6">
         Manage Listings
       </h1>
       <ListingsTable

@@ -41,7 +41,7 @@ export default async function AdminAuditPage({ searchParams }: Props) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Audit Journal</h1>
+      <h1 className="text-2xl font-bold text-foreground mb-6">Audit Journal</h1>
       <AuditTable
         logs={logs}
         total={total}

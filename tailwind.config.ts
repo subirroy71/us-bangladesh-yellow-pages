@@ -21,12 +21,12 @@ const config: Config = {
   				foreground: 'hsl(var(--popover-foreground))'
   			},
   			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				DEFAULT: 'hsl(var(--primary) / <alpha-value>)',
+  				foreground: 'hsl(var(--primary-foreground) / <alpha-value>)'
   			},
   			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
+  				DEFAULT: 'hsl(var(--secondary) / <alpha-value>)',
+  				foreground: 'hsl(var(--secondary-foreground) / <alpha-value>)'
   			},
   			muted: {
   				DEFAULT: 'hsl(var(--muted))',
@@ -49,7 +49,11 @@ const config: Config = {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
-  			}
+  			},
+  			'brand-light': 'hsl(var(--brand-light))',
+  			'brand-muted': 'hsl(var(--brand-muted))',
+  			'brand-icon': 'hsl(var(--brand-icon))',
+  			'brand-icon-muted': 'hsl(var(--brand-icon-muted))'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

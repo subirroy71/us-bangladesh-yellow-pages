@@ -53,8 +53,8 @@ export default async function AdminDashboardPage() {
       label: "Archived",
       value: archivedCount,
       icon: Archive,
-      color: "text-gray-600",
-      bg: "bg-gray-50",
+      color: "text-muted-foreground",
+      bg: "bg-muted",
     },
   ];
 
@@ -76,7 +76,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+      <h1 className="text-2xl font-bold text-foreground mb-6">Dashboard</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map((stat) => (
@@ -84,7 +84,7 @@ export default async function AdminDashboardPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">{stat.label}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                   <p className="text-3xl font-bold">{stat.value}</p>
                 </div>
                 <div className={`p-3 rounded-full ${stat.bg}`}>
@@ -102,7 +102,7 @@ export default async function AdminDashboardPage() {
         </CardHeader>
         <CardContent>
           {recentListings.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">
+            <p className="text-muted-foreground text-center py-8">
               No submissions yet.
             </p>
           ) : (
@@ -114,14 +114,14 @@ export default async function AdminDashboardPage() {
                 >
                   <div>
                     <p className="font-medium">{listing.businessName}</p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       {listing.category.name} &middot; {listing.city},{" "}
                       {listing.state}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     {statusBadge(listing.status)}
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(listing.createdAt).toLocaleDateString()}
                     </span>
                   </div>

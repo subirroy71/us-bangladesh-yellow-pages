@@ -9,6 +9,7 @@ import {
   Layers,
   Users,
   ScrollText,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/admin/categories", label: "Categories", icon: Layers },
   { href: "/admin/users", label: "User Access", icon: Users },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 interface Props {
@@ -48,8 +50,8 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       <div className="p-4 border-b">
-        <h2 className="text-lg font-bold text-amber-600">Admin Panel</h2>
-        <p className="text-xs text-gray-500">Yellow Pages 2026</p>
+        <h2 className="text-lg font-bold text-primary">Admin Panel</h2>
+        <p className="text-xs text-muted-foreground">Yellow Pages 2026</p>
       </div>
 
       <nav className="flex-1 p-4 space-y-1">
@@ -65,8 +67,8 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
               className={cn(
                 "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors",
                 isActive
-                  ? "bg-amber-100 text-amber-900 font-medium"
-                  : "text-gray-600 hover:bg-gray-100"
+                  ? "bg-accent text-accent-foreground font-medium"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               <item.icon className="w-4 h-4" />
@@ -86,7 +88,7 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{userName}</p>
-            <p className="text-xs text-gray-500 truncate">{userEmail}</p>
+            <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
           </div>
         </div>
         <Button
@@ -106,7 +108,7 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
     <>
       {/* Mobile toggle */}
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 bg-white border rounded-md p-2"
+        className="lg:hidden fixed top-4 left-4 z-50 bg-card border rounded-md p-2"
         onClick={() => setMobileOpen(!mobileOpen)}
       >
         {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -123,7 +125,7 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed top-0 left-0 h-full w-64 bg-white border-r z-40 transition-transform lg:translate-x-0",
+          "fixed top-0 left-0 h-full w-64 bg-card border-r z-40 transition-transform lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >

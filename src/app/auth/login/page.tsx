@@ -41,10 +41,10 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-amber-600">
+          <CardTitle className="text-2xl font-bold text-primary">
             US-Bangladesh Yellow Pages
           </CardTitle>
           <CardDescription>Sign in to access the directory</CardDescription>
@@ -80,7 +80,7 @@ function LoginContent() {
             </svg>
             Sign in with Google
           </Button>
-          <p className="text-xs text-center text-gray-500">
+          <p className="text-xs text-center text-muted-foreground">
             Access to the directory requires admin approval after sign-in.
           </p>
         </CardContent>

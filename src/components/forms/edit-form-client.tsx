@@ -98,8 +98,8 @@ export function EditFormClient({ token, categories }: Props) {
     return (
       <Card>
         <CardContent className="pt-6 text-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600 mx-auto" />
-          <p className="text-gray-500 mt-4">Loading your listing...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
+          <p className="text-muted-foreground mt-4">Loading your listing...</p>
         </CardContent>
       </Card>
     );
@@ -109,10 +109,10 @@ export function EditFormClient({ token, categories }: Props) {
     return (
       <Card>
         <CardContent className="pt-6 text-center py-12">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">
+          <h2 className="text-xl font-bold text-foreground mb-2">
             Listing Not Found
           </h2>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             This edit link is invalid or has expired.
           </p>
         </CardContent>
@@ -122,25 +122,25 @@ export function EditFormClient({ token, categories }: Props) {
 
   const ReviewStep = () => (
     <div className="space-y-4">
-      <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-3">
+      <p className="text-sm text-primary bg-brand-muted border border-primary/20 rounded-md p-3">
         Editing your listing will reset it to pending review.
       </p>
 
       <div className="border rounded-lg p-4 space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-gray-500">Business Name</span>
+          <span className="text-muted-foreground">Business Name</span>
           <span className="font-medium">{data.businessName}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-500">Contact</span>
+          <span className="text-muted-foreground">Contact</span>
           <span className="font-medium">{data.contactName}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-500">Email</span>
+          <span className="text-muted-foreground">Email</span>
           <span className="font-medium">{data.contactEmail}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-500">City, State</span>
+          <span className="text-muted-foreground">City, State</span>
           <span className="font-medium">
             {data.city}, {data.state}
           </span>

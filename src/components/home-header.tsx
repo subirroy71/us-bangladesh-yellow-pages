@@ -21,7 +21,7 @@ export function SignedInHeader({ userName }: Props) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-gray-600 hidden sm:block">{userName}</span>
+      <span className="text-sm text-muted-foreground hidden sm:block">{userName}</span>
       <Link href="/directory">
         <Button variant="outline" size="sm">Browse Directory</Button>
       </Link>

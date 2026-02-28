@@ -9,14 +9,14 @@ export default async function HomePage() {
   const profile = await getUserProfile();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-brand-light to-background">
       {/* Header */}
-      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-30">
+      <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-7 h-7 text-amber-600" />
-            <span className="text-xl font-bold text-gray-900">
-              Yellow Pages <span className="text-amber-600">2026</span>
+            <BookOpen className="w-7 h-7 text-primary" />
+            <span className="text-xl font-bold text-foreground">
+              Yellow Pages <span className="text-primary">2026</span>
             </span>
           </div>
           <div className="flex gap-2 items-center">
@@ -30,7 +30,7 @@ export default async function HomePage() {
                   </Button>
                 </Link>
                 <Link href="/submit">
-                  <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90">
                     Submit Listing
                   </Button>
                 </Link>
@@ -42,18 +42,18 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="max-w-6xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+        <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
           US-Bangladesh{" "}
-          <span className="text-amber-600">Business Directory</span>
+          <span className="text-primary">Business Directory</span>
         </h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
           The comprehensive directory connecting the Bangladeshi-American
           business community across the United States. Submit your business
           today and be part of the 2026 edition.
         </p>
         <div className="flex gap-3 justify-center flex-wrap">
           <Link href="/submit">
-            <Button size="lg" className="bg-amber-600 hover:bg-amber-700">
+            <Button size="lg" className="bg-primary hover:bg-primary/90">
               <Send className="w-4 h-4 mr-2" />
               Submit Your Business
             </Button>
@@ -72,9 +72,9 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card>
             <CardContent className="pt-6 text-center">
-              <Send className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+              <Send className="w-10 h-10 text-primary mx-auto mb-3" />
               <h3 className="text-lg font-semibold mb-2">Easy Submission</h3>
-              <p className="text-gray-600 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Submit your business in minutes with our simple 5-step form. No
                 account required — just fill in your details and submit.
               </p>
@@ -82,9 +82,9 @@ export default async function HomePage() {
           </Card>
           <Card>
             <CardContent className="pt-6 text-center">
-              <Users className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+              <Users className="w-10 h-10 text-primary mx-auto mb-3" />
               <h3 className="text-lg font-semibold mb-2">Community Directory</h3>
-              <p className="text-gray-600 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Browse 70+ business categories across 12 industry groups.
                 Find Bangladeshi-American businesses in every US state.
               </p>
@@ -92,9 +92,9 @@ export default async function HomePage() {
           </Card>
           <Card>
             <CardContent className="pt-6 text-center">
-              <Shield className="w-10 h-10 text-amber-600 mx-auto mb-3" />
+              <Shield className="w-10 h-10 text-primary mx-auto mb-3" />
               <h3 className="text-lg font-semibold mb-2">Verified Listings</h3>
-              <p className="text-gray-600 text-sm">
+              <p className="text-muted-foreground text-sm">
                 Every listing is reviewed by our admin team before publication.
                 Edit your listing anytime using your secure edit link.
               </p>
@@ -104,8 +104,8 @@ export default async function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t bg-gray-50 mt-16">
-        <div className="max-w-6xl mx-auto px-4 py-8 text-center text-sm text-gray-500">
+      <footer className="border-t bg-muted mt-16">
+        <div className="max-w-6xl mx-auto px-4 py-8 text-center text-sm text-muted-foreground">
           <p>&copy; 2026 US-Bangladesh Yellow Pages. All rights reserved.</p>
         </div>
       </footer>

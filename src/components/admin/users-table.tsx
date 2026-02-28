@@ -85,12 +85,12 @@ export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           {users.length} user{users.length !== 1 ? "s" : ""} have signed in.
         </p>
       </div>
 
-      <div className="border rounded-lg bg-white">
+      <div className="border rounded-lg bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -104,7 +104,7 @@ export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                   No users have signed in yet.
                 </TableCell>
               </TableRow>
@@ -114,24 +114,24 @@ export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
                   <TableCell>
                     <div>
                       <p className="font-medium">{user.name || "—"}</p>
-                      <p className="text-sm text-gray-500">{user.email}</p>
+                      <p className="text-sm text-muted-foreground">{user.email}</p>
                     </div>
                   </TableCell>
                   <TableCell>
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       user.role === "ADMIN"
-                        ? "bg-amber-100 text-amber-800"
+                        ? "bg-accent text-accent-foreground"
                         : "bg-gray-100 text-gray-800"
                     }`}>
                       {user.role}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
                     {user.role === "ADMIN" ? (
-                      <span className="flex items-center gap-1 text-xs text-amber-700">
+                      <span className="flex items-center gap-1 text-xs text-primary">
                         <ShieldCheck className="w-3 h-3" /> Admin (always)
                       </span>
                     ) : hasActiveGrant(user) ? (
@@ -158,12 +158,12 @@ export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
                             </Button>
                           )}
                           {isSuperAdmin && user.role === "VIEWER" && (
-                            <Button variant="ghost" size="sm" className="text-amber-600" onClick={() => handleRoleChange(user.email, "ADMIN")}>
+                            <Button variant="ghost" size="sm" className="text-primary" onClick={() => handleRoleChange(user.email, "ADMIN")}>
                               <ShieldPlus className="w-4 h-4 mr-1" />Make Admin
                             </Button>
                           )}
                           {isSuperAdmin && user.role === "ADMIN" && (
-                            <Button variant="ghost" size="sm" className="text-gray-600" onClick={() => handleRoleChange(user.email, "VIEWER")}>
+                            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => handleRoleChange(user.email, "VIEWER")}>
                               <ShieldMinus className="w-4 h-4 mr-1" />Remove Admin
                             </Button>
                           )}
@@ -212,7 +212,7 @@ export function UsersTable({ users, adminId, isSuperAdmin }: Props) {
             <Button
               onClick={handleGrant}
               disabled={processing}
-              className="bg-amber-600 hover:bg-amber-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {processing ? "Granting..." : "Grant Access"}
             </Button>

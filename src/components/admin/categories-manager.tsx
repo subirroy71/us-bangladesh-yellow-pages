@@ -205,9 +205,9 @@ export function CategoriesManager({ groups }: Props) {
   return (
     <div className="flex gap-6 items-start">
       {/* Left Panel: Groups */}
-      <div className="w-72 shrink-0 bg-white border rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
-          <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+      <div className="w-72 shrink-0 bg-card border rounded-lg overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b bg-muted">
+          <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Layers className="w-4 h-4" /> Groups
           </h2>
           <Button
@@ -222,7 +222,7 @@ export function CategoriesManager({ groups }: Props) {
 
         <ul className="divide-y">
           {groups.length === 0 && (
-            <li className="px-4 py-6 text-center text-sm text-gray-400">
+            <li className="px-4 py-6 text-center text-sm text-muted-foreground">
               No groups yet
             </li>
           )}
@@ -233,20 +233,20 @@ export function CategoriesManager({ groups }: Props) {
               className={cn(
                 "flex items-center gap-2 px-3 py-2.5 cursor-pointer transition-colors",
                 selectedGroupId === group.id
-                  ? "bg-amber-50 border-l-2 border-amber-500"
-                  : "hover:bg-gray-50 border-l-2 border-transparent"
+                  ? "bg-brand-muted border-l-2 border-primary"
+                  : "hover:bg-muted border-l-2 border-transparent"
               )}
             >
               <div className="flex flex-col gap-0.5 mr-auto min-w-0">
                 <span
                   className={cn(
                     "text-sm font-medium truncate",
-                    !group.isActive && "text-gray-400"
+                    !group.isActive && "text-muted-foreground"
                   )}
                 >
                   {group.name}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   {group.categories.length} categor
                   {group.categories.length !== 1 ? "ies" : "y"}
                   {!group.isActive && (
@@ -263,14 +263,14 @@ export function CategoriesManager({ groups }: Props) {
               >
                 <button
                   disabled={idx === 0}
-                  className="p-0.5 rounded hover:bg-gray-200 disabled:opacity-30"
+                  className="p-0.5 rounded hover:bg-muted disabled:opacity-30"
                   onClick={() => handleReorder("group", group.id, "up")}
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
                 </button>
                 <button
                   disabled={idx === groups.length - 1}
-                  className="p-0.5 rounded hover:bg-gray-200 disabled:opacity-30"
+                  className="p-0.5 rounded hover:bg-muted disabled:opacity-30"
                   onClick={() => handleReorder("group", group.id, "down")}
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
@@ -282,7 +282,7 @@ export function CategoriesManager({ groups }: Props) {
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
-                  className="p-1 rounded hover:bg-gray-200 text-gray-500"
+                  className="p-1 rounded hover:bg-muted text-muted-foreground"
                   title="Rename"
                   onClick={() => openDialog({ type: "edit-group", group })}
                 >
@@ -308,15 +308,15 @@ export function CategoriesManager({ groups }: Props) {
       </div>
 
       {/* Right Panel: Categories */}
-      <div className="flex-1 bg-white border rounded-lg overflow-hidden">
+      <div className="flex-1 bg-card border rounded-lg overflow-hidden">
         {!selectedGroup ? (
-          <div className="flex items-center justify-center h-48 text-gray-400 text-sm">
+          <div className="flex items-center justify-center h-48 text-muted-foreground text-sm">
             Select a group to manage its categories
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
-              <h2 className="text-sm font-semibold text-gray-700">
+            <div className="flex items-center justify-between px-4 py-3 border-b bg-muted">
+              <h2 className="text-sm font-semibold text-foreground">
                 {selectedGroup.name}
                 {!selectedGroup.isActive && (
                   <span className="ml-2 inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
@@ -341,7 +341,7 @@ export function CategoriesManager({ groups }: Props) {
 
             <ul className="divide-y">
               {selectedGroup.categories.length === 0 && (
-                <li className="px-4 py-8 text-center text-sm text-gray-400">
+                <li className="px-4 py-8 text-center text-sm text-muted-foreground">
                   No categories yet. Add one above.
                 </li>
               )}
@@ -353,14 +353,14 @@ export function CategoriesManager({ groups }: Props) {
                   <div className="flex flex-col gap-0.5">
                     <button
                       disabled={idx === 0}
-                      className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-30"
+                      className="p-0.5 rounded hover:bg-muted disabled:opacity-30"
                       onClick={() => handleReorder("category", cat.id, "up")}
                     >
                       <ChevronUp className="w-3.5 h-3.5" />
                     </button>
                     <button
                       disabled={idx === selectedGroup.categories.length - 1}
-                      className="p-0.5 rounded hover:bg-gray-100 disabled:opacity-30"
+                      className="p-0.5 rounded hover:bg-muted disabled:opacity-30"
                       onClick={() =>
                         handleReorder("category", cat.id, "down")
                       }
@@ -373,7 +373,7 @@ export function CategoriesManager({ groups }: Props) {
                     <span
                       className={cn(
                         "text-sm font-medium",
-                        !cat.isActive && "text-gray-400"
+                        !cat.isActive && "text-muted-foreground"
                       )}
                     >
                       {cat.name}
@@ -383,7 +383,7 @@ export function CategoriesManager({ groups }: Props) {
                         Inactive
                       </span>
                     )}
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted-foreground">
                       {cat._count.listings} listing
                       {cat._count.listings !== 1 ? "s" : ""}
                     </p>
@@ -393,7 +393,7 @@ export function CategoriesManager({ groups }: Props) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-7 text-xs text-gray-600"
+                      className="h-7 text-xs text-muted-foreground"
                       onClick={() =>
                         openDialog({ type: "edit-category", category: cat })
                       }
@@ -454,7 +454,7 @@ export function CategoriesManager({ groups }: Props) {
             <Button
               onClick={handleSave}
               disabled={saving || !nameInput.trim()}
-              className="bg-amber-600 hover:bg-amber-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {saving ? "Saving…" : "Save"}
             </Button>
@@ -473,7 +473,7 @@ export function CategoriesManager({ groups }: Props) {
           </DialogHeader>
           <div className="py-2">
             {dialog?.type === "disable-group" && dialog.group.isActive && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Disabling{" "}
                 <strong>{dialog.group.name}</strong> will hide all its
                 categories from the submission form. Existing listings are
@@ -481,14 +481,14 @@ export function CategoriesManager({ groups }: Props) {
               </p>
             )}
             {dialog?.type === "disable-group" && !dialog.group.isActive && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Re-enable <strong>{dialog.group.name}</strong>? Its active
                 categories will reappear in the submission form.
               </p>
             )}
             {dialog?.type === "disable-category" &&
               dialog.category.isActive && (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   Disabling{" "}
                   <strong>{dialog.category.name}</strong> will hide it from
                   the submission form. Existing listings using this category
@@ -497,7 +497,7 @@ export function CategoriesManager({ groups }: Props) {
               )}
             {dialog?.type === "disable-category" &&
               !dialog.category.isActive && (
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   Re-enable <strong>{dialog.category.name}</strong>? It will
                   reappear in the submission form.
                 </p>

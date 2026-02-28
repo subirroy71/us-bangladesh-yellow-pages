@@ -56,7 +56,7 @@ export function StepReview({ categories }: Props) {
     children: React.ReactNode;
   }) => (
     <div className="border rounded-lg p-4">
-      <h3 className="font-medium text-amber-700 mb-2">{title}</h3>
+      <h3 className="font-medium text-primary mb-2">{title}</h3>
       {children}
     </div>
   );
@@ -65,8 +65,8 @@ export function StepReview({ categories }: Props) {
     if (!value) return null;
     return (
       <div className="flex justify-between py-1 text-sm">
-        <span className="text-gray-500">{label}</span>
-        <span className="text-gray-900 font-medium text-right max-w-[60%]">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="text-foreground font-medium text-right max-w-[60%]">
           {value}
         </span>
       </div>
@@ -75,7 +75,7 @@ export function StepReview({ categories }: Props) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted-foreground">
         Please review your listing details before submitting. You can go back to
         any step to make changes.
       </p>

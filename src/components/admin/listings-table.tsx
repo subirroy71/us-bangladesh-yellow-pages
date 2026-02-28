@@ -195,7 +195,7 @@ export function ListingsTable({
             variant={currentStatus === filter.value ? "default" : "outline"}
             size="sm"
             onClick={() => handleFilter(filter.value)}
-            className={currentStatus === filter.value ? "bg-amber-600 hover:bg-amber-700" : ""}
+            className={currentStatus === filter.value ? "bg-primary hover:bg-primary/90" : ""}
           >
             {filter.label}
           </Button>
@@ -203,7 +203,7 @@ export function ListingsTable({
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg bg-white">
+      <div className="border rounded-lg bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -218,7 +218,7 @@ export function ListingsTable({
           <TableBody>
             {listings.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                   No listings found.
                 </TableCell>
               </TableRow>
@@ -226,10 +226,10 @@ export function ListingsTable({
               listings.map((listing) => (
                 <TableRow key={listing.id}>
                   <TableCell className="font-medium">{listing.businessName}</TableCell>
-                  <TableCell className="text-sm text-gray-500">{listing.category.name}</TableCell>
-                  <TableCell className="text-sm text-gray-500">{listing.city}, {listing.state}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{listing.category.name}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{listing.city}, {listing.state}</TableCell>
                   <TableCell>{statusBadge(listing.status)}</TableCell>
-                  <TableCell className="text-sm text-gray-500">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(listing.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
@@ -238,7 +238,7 @@ export function ListingsTable({
                         <Eye className="w-4 h-4" />
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => openEdit(listing)} title="Edit listing">
-                        <Pencil className="w-4 h-4 text-amber-600" />
+                        <Pencil className="w-4 h-4 text-primary" />
                       </Button>
                       {listing.status !== "APPROVED" && (
                         <Button variant="ghost" size="sm" className="text-green-600"
@@ -253,7 +253,7 @@ export function ListingsTable({
                         </Button>
                       )}
                       {listing.status !== "ARCHIVED" && (
-                        <Button variant="ghost" size="sm" className="text-gray-600"
+                        <Button variant="ghost" size="sm" className="text-muted-foreground"
                           onClick={() => setActionDialog({ id: listing.id, action: "ARCHIVE", businessName: listing.businessName })}>
                           <Archive className="w-4 h-4" />
                         </Button>
@@ -270,7 +270,7 @@ export function ListingsTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, total)} of {total}
           </p>
           <div className="flex gap-2">
@@ -330,8 +330,8 @@ export function ListingsTable({
               {detailDialog?.logoUrl ? (
                 <img src={detailDialog.logoUrl} alt="" className="w-14 h-14 object-contain border rounded shrink-0" />
               ) : (
-                <div className="w-14 h-14 bg-amber-50 border rounded flex items-center justify-center shrink-0">
-                  <Building2 className="w-7 h-7 text-amber-300" />
+                <div className="w-14 h-14 bg-brand-muted border rounded flex items-center justify-center shrink-0">
+                  <Building2 className="w-7 h-7 text-brand-icon-muted" />
                 </div>
               )}
               <DialogTitle>{detailDialog?.businessName}</DialogTitle>
@@ -340,74 +340,74 @@ export function ListingsTable({
           {detailDialog && (
             <div className="space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Status</span>
+                <span className="text-muted-foreground">Status</span>
                 {statusBadge(detailDialog.status)}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Category</span>
+                <span className="text-muted-foreground">Category</span>
                 <span>{detailDialog.category.name} ({detailDialog.category.group.name})</span>
               </div>
               {detailDialog.description && (
                 <div>
-                  <span className="text-gray-500">Description</span>
+                  <span className="text-muted-foreground">Description</span>
                   <p className="mt-1">{detailDialog.description}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Contact</span>
+                <span className="text-muted-foreground">Contact</span>
                 <span>{detailDialog.contactName}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Email</span>
+                <span className="text-muted-foreground">Email</span>
                 <span>{detailDialog.contactEmail}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Phone</span>
+                <span className="text-muted-foreground">Phone</span>
                 <span>{detailDialog.contactPhone}</span>
               </div>
               {detailDialog.contactWhatsApp && (
                 <div className="grid grid-cols-2 gap-2">
-                  <span className="text-gray-500">WhatsApp</span>
+                  <span className="text-muted-foreground">WhatsApp</span>
                   <span>{detailDialog.contactWhatsApp}</span>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-2">
-                <span className="text-gray-500">Address</span>
+                <span className="text-muted-foreground">Address</span>
                 <span>{detailDialog.streetAddress}, {detailDialog.city}, {detailDialog.state} {detailDialog.zipCode}</span>
               </div>
               {detailDialog.website && (
                 <div className="grid grid-cols-2 gap-2">
-                  <span className="text-gray-500">Website</span>
+                  <span className="text-muted-foreground">Website</span>
                   <span className="break-all">{detailDialog.website}</span>
                 </div>
               )}
               {detailDialog.yearEstablished && (
                 <div className="grid grid-cols-2 gap-2">
-                  <span className="text-gray-500">Est.</span>
+                  <span className="text-muted-foreground">Est.</span>
                   <span>{detailDialog.yearEstablished}</span>
                 </div>
               )}
               {detailDialog.services && (
                 <div>
-                  <span className="text-gray-500">Services</span>
+                  <span className="text-muted-foreground">Services</span>
                   <p className="mt-1">{detailDialog.services}</p>
                 </div>
               )}
               {detailDialog.languages && (
                 <div className="grid grid-cols-2 gap-2">
-                  <span className="text-gray-500">Languages</span>
+                  <span className="text-muted-foreground">Languages</span>
                   <span>{detailDialog.languages}</span>
                 </div>
               )}
               {detailDialog.businessHours && (
                 <div className="grid grid-cols-2 gap-2">
-                  <span className="text-gray-500">Hours</span>
+                  <span className="text-muted-foreground">Hours</span>
                   <span>{detailDialog.businessHours}</span>
                 </div>
               )}
               {(detailDialog.facebookUrl || detailDialog.instagramUrl || detailDialog.linkedInUrl || detailDialog.youtubeUrl) && (
                 <div>
-                  <span className="text-gray-500">Social Media</span>
+                  <span className="text-muted-foreground">Social Media</span>
                   <div className="mt-1 space-y-1">
                     {detailDialog.facebookUrl && <p className="break-all text-blue-600">{detailDialog.facebookUrl}</p>}
                     {detailDialog.instagramUrl && <p className="break-all text-pink-500">{detailDialog.instagramUrl}</p>}
@@ -418,8 +418,8 @@ export function ListingsTable({
               )}
               {detailDialog.adminNotes && (
                 <div>
-                  <span className="text-gray-500">Admin Notes</span>
-                  <p className="mt-1 text-amber-700">{detailDialog.adminNotes}</p>
+                  <span className="text-muted-foreground">Admin Notes</span>
+                  <p className="mt-1 text-primary">{detailDialog.adminNotes}</p>
                 </div>
               )}
             </div>
@@ -437,7 +437,7 @@ export function ListingsTable({
             <div className="space-y-5 py-2">
               {/* Business Info */}
               <div>
-                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Business Info</h3>
+                <h3 className="font-semibold text-sm text-foreground mb-3 border-b pb-1">Business Info</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
                     <Label>Business Name</Label>
@@ -448,7 +448,7 @@ export function ListingsTable({
                     <select
                       value={editForm.categoryId}
                       onChange={set("categoryId")}
-                      className="w-full border rounded-md px-3 py-2 text-sm"
+                      className="w-full border rounded-md px-3 py-2 text-sm bg-background text-foreground"
                     >
                       {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -474,7 +474,7 @@ export function ListingsTable({
 
               {/* Contact */}
               <div>
-                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Contact</h3>
+                <h3 className="font-semibold text-sm text-foreground mb-3 border-b pb-1">Contact</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Contact Name</Label>
@@ -497,7 +497,7 @@ export function ListingsTable({
 
               {/* Address */}
               <div>
-                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Address</h3>
+                <h3 className="font-semibold text-sm text-foreground mb-3 border-b pb-1">Address</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
                     <Label>Street Address</Label>
@@ -524,7 +524,7 @@ export function ListingsTable({
 
               {/* Additional */}
               <div>
-                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Additional Info</h3>
+                <h3 className="font-semibold text-sm text-foreground mb-3 border-b pb-1">Additional Info</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Languages</Label>
@@ -543,7 +543,7 @@ export function ListingsTable({
 
               {/* Social Media */}
               <div>
-                <h3 className="font-semibold text-sm text-gray-700 mb-3 border-b pb-1">Social Media</h3>
+                <h3 className="font-semibold text-sm text-foreground mb-3 border-b pb-1">Social Media</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Facebook</Label>
@@ -567,7 +567,7 @@ export function ListingsTable({
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => { setEditDialog(null); setEditForm(null); }}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="bg-amber-600 hover:bg-amber-700">
+            <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/90">
               {saving ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>

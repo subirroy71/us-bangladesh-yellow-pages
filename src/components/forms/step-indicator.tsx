@@ -20,10 +20,10 @@ export function StepIndicator({ currentStep }: { currentStep: number }) {
               className={cn(
                 "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-colors",
                 currentStep === step.number
-                  ? "bg-amber-600 border-amber-600 text-white"
+                  ? "bg-primary border-primary text-primary-foreground"
                   : currentStep > step.number
                     ? "bg-green-600 border-green-600 text-white"
-                    : "border-gray-300 text-gray-400"
+                    : "border text-muted-foreground"
               )}
             >
               {currentStep > step.number ? (
@@ -48,8 +48,8 @@ export function StepIndicator({ currentStep }: { currentStep: number }) {
               className={cn(
                 "text-xs mt-1 hidden sm:block",
                 currentStep === step.number
-                  ? "text-amber-600 font-medium"
-                  : "text-gray-400"
+                  ? "text-primary font-medium"
+                  : "text-muted-foreground"
               )}
             >
               {step.label}
@@ -59,7 +59,7 @@ export function StepIndicator({ currentStep }: { currentStep: number }) {
             <div
               className={cn(
                 "w-8 sm:w-16 h-0.5 mx-1 sm:mx-2",
-                currentStep > step.number ? "bg-green-600" : "bg-gray-200"
+                currentStep > step.number ? "bg-green-600" : "bg-muted"
               )}
             />
           )}

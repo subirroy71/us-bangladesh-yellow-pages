@@ -129,7 +129,7 @@ export function StepAddress() {
         <Button variant="outline" onClick={() => setStep(2)}>
           Back
         </Button>
-        <Button onClick={handleNext} className="bg-amber-600 hover:bg-amber-700">
+        <Button onClick={handleNext} className="bg-primary hover:bg-primary/90">
           Next: Logo Upload
         </Button>
       </div>

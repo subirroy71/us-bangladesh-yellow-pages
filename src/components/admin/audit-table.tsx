@@ -81,7 +81,7 @@ export function AuditTable({
             variant={currentAction === "ALL" ? "default" : "outline"}
             size="sm"
             onClick={() => handleFilter("ALL")}
-            className={currentAction === "ALL" ? "bg-amber-600 hover:bg-amber-700" : ""}
+            className={currentAction === "ALL" ? "bg-primary hover:bg-primary/90" : ""}
           >
             All
           </Button>
@@ -91,7 +91,7 @@ export function AuditTable({
               variant={currentAction === action ? "default" : "outline"}
               size="sm"
               onClick={() => handleFilter(action)}
-              className={currentAction === action ? "bg-amber-600 hover:bg-amber-700" : ""}
+              className={currentAction === action ? "bg-primary hover:bg-primary/90" : ""}
             >
               {action.replace(/_/g, " ")}
             </Button>
@@ -111,7 +111,7 @@ export function AuditTable({
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg bg-white overflow-x-auto">
+      <div className="border rounded-lg bg-card overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -126,14 +126,14 @@ export function AuditTable({
           <TableBody>
             {logs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                   No audit logs found.
                 </TableCell>
               </TableRow>
             ) : (
               logs.map((log) => (
                 <TableRow key={log.id}>
-                  <TableCell className="text-sm text-gray-500 whitespace-nowrap">
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString()}
                   </TableCell>
                   <TableCell>
@@ -148,18 +148,18 @@ export function AuditTable({
                   <TableCell className="text-sm">
                     {log.actorEmail || "System"}
                   </TableCell>
-                  <TableCell className="text-sm text-gray-500">
+                  <TableCell className="text-sm text-muted-foreground">
                     {log.resource}
                     {log.resourceId && (
-                      <span className="text-xs text-gray-400 block truncate max-w-[120px]">
+                      <span className="text-xs text-muted-foreground block truncate max-w-[120px]">
                         {log.resourceId}
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-xs text-gray-400 font-mono">
+                  <TableCell className="text-xs text-muted-foreground font-mono">
                     {log.ipAddress || "—"}
                   </TableCell>
-                  <TableCell className="text-xs text-gray-500 max-w-[200px] truncate">
+                  <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
                     {log.metadata
                       ? JSON.stringify(log.metadata).slice(0, 80)
                       : "—"}
@@ -174,7 +174,7 @@ export function AuditTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Showing {(page - 1) * pageSize + 1}-
             {Math.min(page * pageSize, total)} of {total}
           </p>

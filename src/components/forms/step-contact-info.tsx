@@ -101,7 +101,7 @@ export function StepContactInfo() {
         <Button variant="outline" onClick={() => setStep(1)}>
           Back
         </Button>
-        <Button onClick={handleNext} className="bg-amber-600 hover:bg-amber-700">
+        <Button onClick={handleNext} className="bg-primary hover:bg-primary/90">
           Next: Address
         </Button>
       </div>

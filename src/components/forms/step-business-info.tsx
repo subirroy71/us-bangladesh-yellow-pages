@@ -121,7 +121,7 @@ export function StepBusinessInfo({ categories }: Props) {
       </div>
 
       <div className="flex justify-end pt-4">
-        <Button onClick={handleNext} className="bg-amber-600 hover:bg-amber-700">
+        <Button onClick={handleNext} className="bg-primary hover:bg-primary/90">
           Next: Contact Info
         </Button>
       </div>

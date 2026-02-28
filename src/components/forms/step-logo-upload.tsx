@@ -74,7 +74,7 @@ export function StepLogoUpload() {
       {/* Logo */}
       <div>
         <Label>Business Logo (optional)</Label>
-        <p className="text-sm text-gray-500 mb-3">
+        <p className="text-sm text-muted-foreground mb-3">
           Upload your business logo. Max 2MB, JPG/PNG/WebP.
         </p>
 
@@ -95,20 +95,20 @@ export function StepLogoUpload() {
         ) : (
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
+            className="border-2 border-dashed border rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
           >
             {uploading ? (
               <div className="flex flex-col items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600 mb-2" />
-                <p className="text-sm text-gray-500">Uploading...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-2" />
+                <p className="text-sm text-muted-foreground">Uploading...</p>
               </div>
             ) : (
               <div className="flex flex-col items-center">
-                <ImageIcon className="w-10 h-10 text-gray-400 mb-2" />
-                <p className="text-sm text-gray-500">
+                <ImageIcon className="w-10 h-10 text-muted-foreground mb-2" />
+                <p className="text-sm text-muted-foreground">
                   Click to upload or drag and drop
                 </p>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   JPG, PNG, or WebP up to 2MB
                 </p>
               </div>
@@ -129,7 +129,7 @@ export function StepLogoUpload() {
 
       {/* Social Media */}
       <div>
-        <h3 className="text-sm font-medium text-gray-700 mb-3">Social Media (optional)</h3>
+        <h3 className="text-sm font-medium text-foreground mb-3">Social Media (optional)</h3>
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Facebook className="w-4 h-4 text-blue-600 shrink-0" />
@@ -207,7 +207,7 @@ export function StepLogoUpload() {
         <Button variant="outline" onClick={() => setStep(3)}>
           Back
         </Button>
-        <Button onClick={() => setStep(5)} className="bg-amber-600 hover:bg-amber-700">
+        <Button onClick={() => setStep(5)} className="bg-primary hover:bg-primary/90">
           Next: Review
         </Button>
       </div>

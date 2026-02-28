@@ -94,7 +94,7 @@ export default async function DirectoryPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 relative">
+    <div className="min-h-screen bg-background relative">
       {profile && <Watermark name={profile.name || ""} email={profile.email} />}
       {profile ? (
         <DirectoryHeader userName={profile.name || profile.email} />
@@ -104,10 +104,10 @@ export default async function DirectoryPage({ searchParams }: Props) {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-amber-600">
+          <h1 className="text-3xl font-bold text-primary">
             Business Directory
           </h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-muted-foreground mt-1">
             US-Bangladesh Yellow Pages 2026
           </p>
         </div>

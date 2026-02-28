@@ -19,7 +19,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
+      <h1 className="text-2xl font-bold text-foreground mb-6">
         Category Management
       </h1>
       <CategoriesManager groups={groups} />

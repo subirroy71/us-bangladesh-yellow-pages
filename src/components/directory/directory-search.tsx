@@ -65,7 +65,7 @@ export function DirectorySearch({
   );
 
   return (
-    <div className="bg-white border rounded-lg p-4 mb-6">
+    <div className="bg-card border rounded-lg p-4 mb-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <Input
@@ -129,7 +129,7 @@ export function DirectorySearch({
       <div className="flex gap-2 mt-3">
         <Button
           onClick={handleSearch}
-          className="bg-amber-600 hover:bg-amber-700"
+          className="bg-primary hover:bg-primary/90"
         >
           <Search className="w-4 h-4 mr-2" />
           Search

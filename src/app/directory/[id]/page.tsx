@@ -54,7 +54,7 @@ export default async function ListingDetailPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 relative">
+    <div className="min-h-screen bg-background relative">
       {profile && <Watermark name={profile.name || ""} email={profile.email} />}
       {profile ? (
         <DirectoryHeader userName={profile.name || profile.email} />
@@ -81,20 +81,20 @@ export default async function ListingDetailPage({ params }: Props) {
                   draggable={false}
                 />
               ) : (
-                <div className="w-20 h-20 bg-amber-50 border rounded flex items-center justify-center flex-shrink-0">
-                  <Building2 className="w-10 h-10 text-amber-300" />
+                <div className="w-20 h-20 bg-brand-muted border rounded flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-10 h-10 text-brand-icon-muted" />
                 </div>
               )}
               <div>
                 <CardTitle className="text-2xl">
                   {listing.businessName}
                 </CardTitle>
-                <p className="text-amber-600 mt-1">
+                <p className="text-primary mt-1">
                   {listing.category.name} &middot;{" "}
                   {listing.category.group.name}
                 </p>
                 {listing.yearEstablished && (
-                  <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                     <Calendar className="w-3 h-3" />
                     <span>Est. {listing.yearEstablished}</span>
                   </div>
@@ -104,8 +104,8 @@ export default async function ListingDetailPage({ params }: Props) {
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Phone is always visible */}
-            <div className="flex items-center gap-2 text-gray-600">
-              <Phone className="w-4 h-4 text-gray-400" />
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Phone className="w-4 h-4 text-muted-foreground" />
               <span>{listing.contactPhone}</span>
             </div>
 
@@ -113,33 +113,33 @@ export default async function ListingDetailPage({ params }: Props) {
               <>
                 {listing.description && (
                   <div>
-                    <h3 className="font-medium text-gray-700 mb-1">About</h3>
-                    <p className="text-gray-600">{listing.description}</p>
+                    <h3 className="font-medium text-foreground mb-1">About</h3>
+                    <p className="text-muted-foreground">{listing.description}</p>
                   </div>
                 )}
 
                 <div>
-                  <h3 className="font-medium text-gray-700 mb-2">
+                  <h3 className="font-medium text-foreground mb-2">
                     Contact Information
                   </h3>
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Building2 className="w-4 h-4 text-gray-400" />
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Building2 className="w-4 h-4 text-muted-foreground" />
                       <span>{listing.contactName}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Mail className="w-4 h-4 text-gray-400" />
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
                       <span>{listing.contactEmail}</span>
                     </div>
                     {listing.contactWhatsApp && (
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <MessageCircle className="w-4 h-4 text-gray-400" />
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <MessageCircle className="w-4 h-4 text-muted-foreground" />
                         <span>WhatsApp: {listing.contactWhatsApp}</span>
                       </div>
                     )}
                     {listing.website && (
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Globe className="w-4 h-4 text-gray-400" />
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Globe className="w-4 h-4 text-muted-foreground" />
                         <span>{listing.website}</span>
                       </div>
                     )}
@@ -148,24 +148,24 @@ export default async function ListingDetailPage({ params }: Props) {
 
                 {listing.services && (
                   <div>
-                    <h3 className="font-medium text-gray-700 mb-1 flex items-center gap-1">
+                    <h3 className="font-medium text-foreground mb-1 flex items-center gap-1">
                       <Briefcase className="w-4 h-4" /> Services
                     </h3>
-                    <p className="text-gray-600">{listing.services}</p>
+                    <p className="text-muted-foreground">{listing.services}</p>
                   </div>
                 )}
 
                 {(listing.languages || listing.businessHours) && (
                   <div className="space-y-2">
                     {listing.languages && (
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Languages className="w-4 h-4 text-gray-400" />
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Languages className="w-4 h-4 text-muted-foreground" />
                         <span>Languages: {listing.languages}</span>
                       </div>
                     )}
                     {listing.businessHours && (
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Clock className="w-4 h-4 text-gray-400" />
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Clock className="w-4 h-4 text-muted-foreground" />
                         <span>{listing.businessHours}</span>
                       </div>
                     )}
@@ -174,7 +174,7 @@ export default async function ListingDetailPage({ params }: Props) {
 
                 {(listing.facebookUrl || listing.instagramUrl || listing.linkedInUrl || listing.youtubeUrl) && (
                   <div>
-                    <h3 className="font-medium text-gray-700 mb-2">Social Media</h3>
+                    <h3 className="font-medium text-foreground mb-2">Social Media</h3>
                     <div className="flex flex-wrap gap-3">
                       {listing.facebookUrl && (
                         <a href={listing.facebookUrl} target="_blank" rel="noopener noreferrer"
@@ -205,9 +205,9 @@ export default async function ListingDetailPage({ params }: Props) {
                 )}
 
                 <div>
-                  <h3 className="font-medium text-gray-700 mb-2">Address</h3>
-                  <div className="flex items-start gap-2 text-gray-600">
-                    <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
+                  <h3 className="font-medium text-foreground mb-2">Address</h3>
+                  <div className="flex items-start gap-2 text-muted-foreground">
+                    <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
                     <div>
                       <p>{listing.streetAddress}</p>
                       <p>
@@ -219,11 +219,11 @@ export default async function ListingDetailPage({ params }: Props) {
                 </div>
               </>
             ) : (
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center space-y-3">
-                <Lock className="w-8 h-8 text-gray-400 mx-auto" />
+              <div className="rounded-lg border bg-muted p-6 text-center space-y-3">
+                <Lock className="w-8 h-8 text-muted-foreground mx-auto" />
                 <div>
-                  <p className="font-semibold text-gray-800">Sign in to see full details</p>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="font-semibold text-foreground">Sign in to see full details</p>
+                  <p className="text-sm text-muted-foreground mt-1">
                     Contact name · Email · Address · Website · Social media
                   </p>
                 </div>
