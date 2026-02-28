@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useState, useRef } from "react";
 import { X, ImageIcon, Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
+import Image from "next/image";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -80,9 +81,11 @@ export function StepLogoUpload() {
 
         {preview ? (
           <div className="relative inline-block">
-            <img
+            <Image
               src={preview}
               alt="Logo preview"
+              width={128}
+              height={128}
               className="w-32 h-32 object-contain border rounded-lg"
             />
             <button

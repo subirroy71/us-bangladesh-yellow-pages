@@ -22,6 +22,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { CheckCircle, XCircle, Archive, Eye, Building2, Pencil } from "lucide-react";
+import Image from "next/image";
 import type { ListingWithCategory } from "@/types";
 import type { Category, CategoryGroup } from "@prisma/client";
 
@@ -328,7 +329,7 @@ export function ListingsTable({
           <DialogHeader>
             <div className="flex items-center gap-3">
               {detailDialog?.logoUrl ? (
-                <img src={detailDialog.logoUrl} alt="" className="w-14 h-14 object-contain border rounded shrink-0" />
+                <Image src={detailDialog.logoUrl} alt="" width={56} height={56} className="w-14 h-14 object-contain border rounded shrink-0" />
               ) : (
                 <div className="w-14 h-14 bg-brand-muted border rounded flex items-center justify-center shrink-0">
                   <Building2 className="w-7 h-7 text-brand-icon-muted" />

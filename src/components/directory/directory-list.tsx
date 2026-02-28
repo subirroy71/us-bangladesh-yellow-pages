@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Phone, Globe, Building2, Lock } from "lucide-react";
+import Image from "next/image";
 import type { ListingWithCategory } from "@/types";
 
 interface Props {
@@ -74,9 +75,11 @@ export function DirectoryList({
                 <CardContent className="pt-4">
                   <div className="flex gap-4">
                     {listing.logoUrl ? (
-                      <img
+                      <Image
                         src={listing.logoUrl}
                         alt=""
+                        width={64}
+                        height={64}
                         className="w-16 h-16 object-contain border rounded flex-shrink-0"
                         draggable={false}
                       />
@@ -121,9 +124,11 @@ export function DirectoryList({
                 <CardContent className="pt-4">
                   <div className="flex gap-4">
                     {listing.logoUrl ? (
-                      <img
+                      <Image
                         src={listing.logoUrl}
                         alt=""
+                        width={64}
+                        height={64}
                         className="w-16 h-16 object-contain border rounded flex-shrink-0"
                         draggable={false}
                       />

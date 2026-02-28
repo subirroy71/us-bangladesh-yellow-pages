@@ -4,6 +4,7 @@ import { useFormStore } from "@/stores/form-store";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import type { CategoryGroup } from "@/lib/categories";
 
 interface Props {
@@ -107,9 +108,11 @@ export function StepReview({ categories }: Props) {
         <Section title="Details">
           {data.logoUrl && (
             <div className="mb-3">
-              <img
+              <Image
                 src={data.logoUrl}
                 alt="Business logo"
+                width={96}
+                height={96}
                 className="w-24 h-24 object-contain border rounded"
               />
             </div>

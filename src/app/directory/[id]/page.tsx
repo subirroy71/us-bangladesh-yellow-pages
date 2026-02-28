@@ -3,6 +3,7 @@ import { getUserProfile } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { notFound } from "next/navigation";
 import { Watermark } from "@/components/directory/watermark";
+import Image from "next/image";
 import { DirectoryHeader } from "@/components/directory/directory-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -74,9 +75,11 @@ export default async function ListingDetailPage({ params }: Props) {
           <CardHeader>
             <div className="flex gap-4 items-start">
               {listing.logoUrl ? (
-                <img
+                <Image
                   src={listing.logoUrl}
                   alt=""
+                  width={80}
+                  height={80}
                   className="w-20 h-20 object-contain border rounded flex-shrink-0"
                   draggable={false}
                 />
