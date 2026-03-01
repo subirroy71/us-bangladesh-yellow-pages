@@ -8,7 +8,9 @@ import { prisma } from "@/lib/prisma";
 
 export default async function HomePage() {
   const profile = await getUserProfile();
-  const listingCount = await prisma.listing.count({ where: { status: "APPROVED" } });
+  const listingCount = await prisma.listing
+    .count({ where: { status: "APPROVED" } })
+    .catch(() => 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
