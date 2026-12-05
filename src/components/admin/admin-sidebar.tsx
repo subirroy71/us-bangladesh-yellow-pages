@@ -20,22 +20,30 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const navItems = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  superAdminOnly?: boolean;
+};
+
+const navItems: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/listings", label: "Listings", icon: List },
   { href: "/admin/categories", label: "Categories", icon: Layers },
   { href: "/admin/users", label: "User Access", icon: Users },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/settings", label: "Settings", icon: Settings, superAdminOnly: true },
 ];
 
 interface Props {
   userName: string;
   userEmail: string;
   avatarUrl: string | null;
+  isSuperAdmin?: boolean;
 }
 
-export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
+export function AdminSidebar({ userName, userEmail, avatarUrl, isSuperAdmin = false }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -55,7 +63,9 @@ export function AdminSidebar({ userName, userEmail, avatarUrl }: Props) {
       </div>
 
       <nav className="flex-1 p-4 space-y-1">
-        {navItems.map((item) => {
+        {navItems
+          .filter((item) => !item.superAdminOnly || isSuperAdmin)
+          .map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== "/admin" && pathname.startsWith(item.href));

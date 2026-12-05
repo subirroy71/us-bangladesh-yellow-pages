@@ -2,24 +2,35 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { nanoid } from "nanoid";
 import { logAudit } from "@/lib/audit";
+import { getApiRateLimiter, checkRateLimit } from "@/lib/rate-limit";
+import { detectImageType } from "@/lib/image-type";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  const { success } = await checkRateLimit(getApiRateLimiter(), `upload:${ip}`);
+  if (!success) {
+    return NextResponse.json(
+      { error: "Too many uploads. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
-    }
-
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-      return NextResponse.json(
-        { error: "Invalid file type. Only JPG, PNG, and WebP are accepted." },
-        { status: 400 }
-      );
     }
 
     if (file.size > MAX_FILE_SIZE) {
@@ -35,14 +46,21 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
-    const ext = file.name.split(".").pop() || "jpg";
-    const fileName = `logos/${nanoid()}.${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
+    const detectedType = detectImageType(buffer);
+    if (!detectedType) {
+      return NextResponse.json(
+        { error: "Invalid file type. Only JPG, PNG, and WebP are accepted." },
+        { status: 400 }
+      );
+    }
+
+    const fileName = `logos/${nanoid()}.${EXTENSIONS[detectedType]}`;
 
     const { error: uploadError } = await supabase.storage
       .from("yellow-book")
       .upload(fileName, buffer, {
-        contentType: file.type,
+        contentType: detectedType,
         upsert: false,
       });
 
@@ -62,7 +80,7 @@ export async function POST(request: Request) {
       action: "UPLOAD_LOGO",
       resource: "storage",
       resourceId: fileName,
-      metadata: { fileSize: file.size, fileType: file.type },
+      metadata: { fileSize: file.size, fileType: detectedType },
       request,
     });
 

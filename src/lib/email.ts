@@ -1,5 +1,15 @@
 import { Resend } from "resend";
 
+/** Escape user-supplied text before interpolating it into email HTML. */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function sendEditTokenEmail(
   to: string,
   businessName: string,
@@ -14,15 +24,15 @@ export async function sendEditTokenEmail(
     await resend.emails.send({
       from: FROM,
       to,
-      subject: `Your listing for "${businessName}" — Edit Link`,
+      subject: `Your listing for "${businessName.replace(/[\r\n]+/g, " ")}" — Edit Link`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #D97706;">US-Bangladesh Yellow Pages 2026</h2>
-          <p>Thank you for submitting your business listing for <strong>${businessName}</strong>.</p>
+          <p>Thank you for submitting your business listing for <strong>${escapeHtml(businessName)}</strong>.</p>
           <p>Your listing is now <strong>pending review</strong>. An admin will review it shortly.</p>
           <p>If you need to make changes, use the link below:</p>
           <p style="margin: 24px 0;">
-            <a href="${editUrl}"
+            <a href="${escapeHtml(editUrl)}"
                style="background: #D97706; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600;">
               Edit Your Listing
             </a>
@@ -53,11 +63,11 @@ export async function sendListingApprovedEmail(
     await resend.emails.send({
       from: FROM,
       to,
-      subject: `Your listing for "${businessName}" has been approved!`,
+      subject: `Your listing for "${businessName.replace(/[\r\n]+/g, " ")}" has been approved!`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #D97706;">US-Bangladesh Yellow Pages 2026</h2>
-          <p>Great news! Your business listing for <strong>${businessName}</strong> has been <strong style="color: #16a34a;">approved</strong>.</p>
+          <p>Great news! Your business listing for <strong>${escapeHtml(businessName)}</strong> has been <strong style="color: #16a34a;">approved</strong>.</p>
           <p>It will now appear in the directory for authorized viewers.</p>
           <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;" />
           <p style="color: #999; font-size: 12px;">
@@ -82,12 +92,12 @@ export async function sendListingRejectedEmail(
     await resend.emails.send({
       from: FROM,
       to,
-      subject: `Update on your listing for "${businessName}"`,
+      subject: `Update on your listing for "${businessName.replace(/[\r\n]+/g, " ")}"`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #D97706;">US-Bangladesh Yellow Pages 2026</h2>
-          <p>Your business listing for <strong>${businessName}</strong> was not approved at this time.</p>
-          ${reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ""}
+          <p>Your business listing for <strong>${escapeHtml(businessName)}</strong> was not approved at this time.</p>
+          ${reason ? `<p><strong>Reason:</strong> ${escapeHtml(reason)}</p>` : ""}
           <p>If you believe this was an error, please contact us.</p>
           <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;" />
           <p style="color: #999; font-size: 12px;">

@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     where: { supabaseId: user.id },
   });
 
-  if (!profile || profile.role !== "ADMIN") {
+  if (!profile || (profile.role !== "ADMIN" && profile.role !== "SUPER_ADMIN")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
