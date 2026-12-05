@@ -1,6 +1,6 @@
 # US-Bangladesh Yellow Pages 2026 — Handover Guide & Operations Manual
 
-> **Audience:** the developer(s) and administrator(s) taking over this project.
+> **Audience:** the developer(s) and administrator(s) taking over this project and launching their own instance.
 > **State of the code at handover:** 69/69 unit tests passing, `tsc --noEmit` and ESLint clean, production build passing.
 > **Prepared:** December 2026.
 
@@ -9,7 +9,7 @@
 ## Table of contents
 
 1. [What this product is](#1-what-this-product-is)
-2. [⚠️ Do these first — handover checklist](#2-️-do-these-first--handover-checklist)
+2. [Launch checklist (new owner)](#2-launch-checklist-new-owner)
 3. [Architecture at a glance](#3-architecture-at-a-glance)
 4. [External services & accounts](#4-external-services--accounts)
 5. [Local development setup](#5-local-development-setup)
@@ -47,34 +47,97 @@ Key product principles: listings are **moderated** (nothing is public until an a
 
 ---
 
-## 2. ⚠️ Do these first — handover checklist
+## 2. Launch checklist (new owner)
 
-### Security (urgent)
+The new owner runs their **own** copy of the app on their own accounts. Nothing is transferred from the original deployment. Budget about two hours. Everything below fits in free tiers except Vercel, where commercial use needs the Pro plan.
 
-1. **Check Supabase row-level security.** The app reads data through Prisma, so Postgres RLS is probably off. Anyone holding the anon key (every visitor’s browser has it) may then be able to read or change tables through Supabase’s REST API, including setting their own role. Supabase → Advisors → look for “RLS disabled in public”, and enable RLS (no policies needed) on every app table. Prisma connects as the `postgres` role and is unaffected.
-2. **Local secret files.** `env.vercel` and `.env.local` contain real secrets. `.gitignore` now blocks `.env*` (except `.env.example`) and `env.vercel`, but keep them out of any copy you hand over; the secrets live in Vercel already.
-3. **Rotate every secret before/at handover** so the outgoing owner no longer holds working credentials:
-   Supabase DB password + service-role key, Resend API key, Upstash token, `CRON_SECRET`, Google OAuth client secret. Update them in Vercel → Project → Settings → Environment Variables and redeploy.
+### 2.1 Create the accounts
 
-### Ownership transfer
-
-| Asset | Where | Action |
+| Service | What to create | You’ll copy out |
 |---|---|---|
-| Source code | Public GitHub repository | Transfer the repo, or add the new owner as admin |
-| Hosting | Vercel project `yellow-book` | Transfer project to new team / add member |
-| DB, auth, file storage | Supabase project (host in `NEXT_PUBLIC_SUPABASE_URL`) | Transfer org ownership / invite new owner |
-| Google OAuth client | Google Cloud Console (configured as Supabase Auth provider) | Add new owner to the GCP project |
-| Transactional email | Resend account + verified sending domain | Invite new owner; check DNS records for the domain |
-| Rate limiting | Upstash Redis | Invite new owner |
-| Domain / DNS | Registrar for the production domain (`NEXT_PUBLIC_APP_URL`) | Transfer or add contact |
-| Super Admin role in app | `user_profiles` table | Promote the new owner to `SUPER_ADMIN` (see §14.4), then demote the old owner |
+| GitHub | Fork the repo, or clone it and push to a repo you own | Repo URL |
+| Supabase | New project (pick a US region; save the DB password) | Project URL, anon key, service-role key, two DB connection strings |
+| Google Cloud | OAuth client for “Sign in with Google” | Client ID and secret |
+| Resend | Account, then add and verify your sending domain | API key, sender address |
+| Upstash | Redis database (optional but recommended) | REST URL and token |
+| Vercel | Account linked to your GitHub | — |
+| Domain | Any registrar (optional; Vercel gives you `*.vercel.app`) | Domain name |
 
-### Housekeeping
+### 2.2 Supabase
 
-- The project is released under the **MIT licence** (`LICENSE`). Anyone may use, modify and redistribute it, keeping the copyright notice.
-- The repository is public. Never commit `.env*` files or `env.vercel`; `.gitignore` blocks them, and GitHub secret scanning with push protection should stay on.
+1. **Database URLs.** Project → **Connect** → ORMs → Prisma. Use the **transaction pooler** string (port `6543`, add `?pgbouncer=true`) as `DATABASE_URL`, and the **session/direct** string (port `5432`) as `DIRECT_URL`. Using 5432 for `DATABASE_URL` exhausts connections on Vercel.
+2. **API keys.** Project Settings → API: copy the project URL, `anon` key and `service_role` key.
+3. **Storage.** Create a **public** bucket named exactly `yellow-book`.
+4. **Auth → URL Configuration.** Site URL = your production URL. Redirect URLs: `http://localhost:3000/**` and `https://<your-domain>/**` (add preview URLs like `https://*-<team>.vercel.app/**` if you want sign-in on previews).
+5. **Auth → Providers → Google.** Enable it once you have the Google client (next step). Copy the **callback URL** it shows, `https://<project-ref>.supabase.co/auth/v1/callback`.
 
----
+### 2.3 Google sign-in
+
+1. Google Cloud Console → APIs & Services → **OAuth consent screen**: External, app name, support email, your domain. **Publish** it, or only test users can sign in.
+2. **Credentials → Create OAuth client ID → Web application.** Authorised redirect URI = the Supabase callback URL from 2.2.5.
+3. Paste the client ID and secret into Supabase → Auth → Providers → Google.
+
+### 2.4 Email (Resend) and rate limiting (Upstash)
+
+1. Resend → Domains → add your domain and create the DNS records it lists (SPF, DKIM). Wait for **Verified**, then create an API key. `EMAIL_FROM` must use that domain, e.g. `noreply@yourdomain.com`.
+2. Upstash → create a Redis database → copy the **REST** URL and token. Without them the app still works, but rate limiting is off.
+
+### 2.5 Create the database
+
+From your machine, with a `.env.local` filled in (see §6; copy `.env.example`):
+
+```bash
+npm install
+npm run db:push      # creates all tables in your Supabase database
+npm run db:seed      # loads the default category groups and categories
+```
+
+Then **turn on row-level security**. The app talks to the database through Prisma as the table owner, which RLS doesn’t restrict, but Supabase also exposes every table through its public REST API using the anon key that every browser receives. RLS with no policies closes that door. Run in Supabase → SQL Editor:
+
+```sql
+ALTER TABLE category_groups ENABLE ROW LEVEL SECURITY;
+ALTER TABLE categories      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE listings        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_profiles   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE access_grants   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_logs      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE site_settings   ENABLE ROW LEVEL SECURITY;
+```
+
+Afterwards, Supabase → **Advisors** should show no “RLS disabled in public” warnings. Repeat this for any table you add later.
+
+### 2.6 Deploy on Vercel
+
+1. Vercel → **Add New → Project** → import your repo. Framework: Next.js; the build command comes from `package.json`.
+2. Add every variable from §6 under **Environment Variables** (Production, and Preview if you want previews to work). Generate `CRON_SECRET` with `openssl rand -hex 32`. Set `NEXT_PUBLIC_APP_URL` to your real production URL; emailed edit links use it.
+3. Deploy. The weekly audit-log cleanup cron in `vercel.json` registers automatically.
+4. Optional: Settings → Domains → add your domain, then update `NEXT_PUBLIC_APP_URL`, the Supabase Site URL and redirect URLs, and redeploy.
+
+### 2.7 First sign-in and smoke test
+
+1. Open the site and sign in with Google.
+2. Make yourself Super Admin in Supabase → SQL Editor:
+   ```sql
+   UPDATE user_profiles SET role = 'SUPER_ADMIN' WHERE email = 'you@example.com';
+   ```
+3. Check: `/admin` opens; submit a test listing with a logo at `/submit`; the edit-link email arrives; approve the listing and confirm the approval email; the listing shows in `/directory` both signed in and signed out.
+4. Optional: set `NEXT_PUBLIC_THEME` and adjust colours under Admin → Settings.
+
+### 2.8 Bringing over existing listings (optional)
+
+Only if the new owner should start with the original directory’s data. The original owner exports it (this holds people’s contact details, so send it privately and delete copies afterwards):
+
+```bash
+pg_dump "$DIRECT_URL" --data-only --no-owner \
+  -t category_groups -t categories -t listings > listings-export.sql
+```
+
+The new owner runs `npm run db:push` first, skips `db:seed` (the export includes categories), then loads it with `psql "$DIRECT_URL" -f listings-export.sql`. User accounts, grants and audit logs aren’t worth migrating; users simply sign in again. Logo URLs in the export still point at the old Supabase storage, so either copy the `logos/` files into the new `yellow-book` bucket and update `listings.logoUrl` to the new host, or let owners re-upload.
+
+### 2.9 Security reminders
+
+- Never commit `.env*` files; `.gitignore` blocks everything except `.env.example`. Turn on GitHub secret scanning and push protection in your repo.
+- The code is public (MIT). Security relies on server-side role checks and RLS, not on hiding the code.
 
 ## 3. Architecture at a glance
 
@@ -151,13 +214,7 @@ npm run db:seed                 # load category groups & categories (idempotent)
 npm run dev                     # http://localhost:3000
 ```
 
-### First-time Supabase configuration (new environment)
-
-1. **Auth → Providers → Google**: enable, paste Google OAuth client ID/secret.
-2. **Auth → URL Configuration**: set *Site URL* to your app URL and add `http://localhost:3000/**` and your production URL `/**` to *Redirect URLs*.
-3. **Storage**: create a **public** bucket named exactly `yellow-book`.
-4. `next.config.mjs` allows `next/image` to load logos from the host in `NEXT_PUBLIC_SUPABASE_URL`, so no change is needed when the project changes.
-5. Sign in once through the app, then make yourself Super Admin (§14.4).
+For a brand-new environment, set up Supabase, Google sign-in and the other services first, following §2.
 
 ### npm scripts
 
@@ -391,7 +448,7 @@ Tailwind config (`tailwind.config.ts`) maps these variables to utility classes.
 - **Production** deploys automatically on push to `main`; every other branch/PR gets a **preview** deployment.
 - Build: `prisma generate && next build` (Prisma client must be generated at build time).
 - Cron: defined in `vercel.json`.
-- Linked project: `.vercel/project.json` (project `yellow-book`). Run `npx vercel link` after the project is transferred.
+- To use the Vercel CLI locally, run `npx vercel link` once to connect this folder to your Vercel project.
 
 ### Release procedure
 1. Branch from `main`, make changes.
@@ -516,7 +573,7 @@ Ordered roughly by priority.
 
 | # | Issue | Where | Suggested fix |
 |---|---|---|---|
-| 1 | Supabase tables may be readable via the public REST API if RLS is off | Supabase | See §2 |
+| 1 | Supabase tables are exposed through the public REST API unless RLS is enabled | Supabase | Enable RLS on every table (§2.5) |
 | 2 | `/api/upload` needs no sign-in (it is rate-limited at 30/min/IP and checks file signatures, but anyone can still upload) | `src/app/api/upload/route.ts` | Consider a CAPTCHA, or cleaning up logos not attached to a listing |
 | 4 | Access Grants no longer gate anything (see §9) | directory pages | Product decision: re-enable or remove the grant UI |
 | 5 | `GET /api/admin/audit` is not used by the UI (the audit page queries Prisma directly) | `src/app/api/admin/audit/route.ts` | Delete it or use it |
