@@ -1,3 +1,5 @@
+> **Historical document.** This is the original design from January 2026. The code has since changed (public directory with limited info, extra listing fields, Super Admin role, theming). For the current system, see [docs/HANDOVER.md](docs/HANDOVER.md).
+
 # United States-Bangladesh Yellow Pages 2026
 ## System Design & Implementation Plan
 

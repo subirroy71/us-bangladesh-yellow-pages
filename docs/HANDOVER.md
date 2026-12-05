@@ -43,7 +43,7 @@ A web-based **business directory for the Bangladeshi-American community** (“ye
 | **Admins** | Approve / reject / archive / edit listings, manage categories, grant/revoke user access, read the audit log. |
 | **Super Admins** | Everything an admin can do, plus promote/demote admins and change site colours (Settings). |
 
-Key product principles: listings are **moderated** (nothing is public until an admin approves it), every sensitive action is **audit-logged**, and contact data is protected against casual scraping (watermark, copy-deterrent, rate limiting).
+Key product principles: listings are **moderated** (nothing is public until an admin approves it), every sensitive action is **audit-logged**, and contact data is protected against casual scraping (watermark, copy deterrent) and submissions are rate-limited.
 
 ---
 
@@ -123,7 +123,17 @@ Afterwards, Supabase → **Advisors** should show no “RLS disabled in public�
 3. Check: `/admin` opens; submit a test listing with a logo at `/submit`; the edit-link email arrives; approve the listing and confirm the approval email; the listing shows in `/directory` both signed in and signed out.
 4. Optional: set `NEXT_PUBLIC_THEME` and adjust colours under Admin → Settings.
 
-### 2.8 Bringing over existing listings (optional)
+### 2.8 Before announcing the site
+
+The code is complete for running the directory, but an official public site also needs things that aren’t built yet:
+
+1. **Privacy policy and terms of use pages.** The site collects names, emails, phone numbers and addresses, and US state laws (e.g. California’s CalOPPA) require a posted privacy policy. Google’s OAuth consent screen also asks for privacy-policy and terms links. Add pages such as `src/app/privacy/page.tsx` and `src/app/terms/page.tsx` and link them from the footer.
+2. **A contact address.** Add a support email or contact page, and mention it in the rejection email in `src/lib/email.ts`, which currently says “contact us” with no address.
+3. **Final branding.** Replace hard-coded names if needed (§12), and replace `src/app/favicon.ico`.
+4. **Fix the Dependabot advisories** (§18, item 0) before real users arrive.
+5. **Backups.** On Supabase’s free plan, schedule your own `pg_dump` (§14.5).
+
+### 2.9 Bringing over existing listings (optional)
 
 Only if the new owner should start with the original directory’s data. The original owner exports it (this holds people’s contact details, so send it privately and delete copies afterwards):
 
@@ -134,7 +144,7 @@ pg_dump "$DIRECT_URL" --data-only --no-owner \
 
 The new owner runs `npm run db:push` first, skips `db:seed` (the export includes categories), then loads it with `psql "$DIRECT_URL" -f listings-export.sql`. User accounts, grants and audit logs aren’t worth migrating; users simply sign in again. Logo URLs in the export still point at the old Supabase storage, so either copy the `logos/` files into the new `yellow-book` bucket and update `listings.logoUrl` to the new host, or let owners re-upload.
 
-### 2.9 Security reminders
+### 2.10 Security reminders
 
 - Never commit `.env*` files; `.gitignore` blocks everything except `.env.example`. Turn on GitHub secret scanning and push protection in your repo.
 - The code is public (MIT). Security relies on server-side role checks and RLS, not on hiding the code.
@@ -196,7 +206,7 @@ Important design decision: **Supabase is used for auth and storage only. All app
 ## 5. Local development setup
 
 ### Prerequisites
-- Node.js 20 LTS and npm
+- Node.js 20 LTS and npm (`.nvmrc` pins 20; run `nvm use`)
 - Access to a Supabase project (production or, preferably, a separate dev project)
 
 ### Steps
@@ -303,7 +313,7 @@ src/
     categories.ts        getGroupedCategories()
     email.ts             Resend email templates
     audit.ts             logAudit() — never throws
-    rate-limit.ts        Upstash limiters (30/min API, 60/min directory, 5/hour submissions)
+    rate-limit.ts        Upstash limiters: 5/hour submissions, 30/min uploads (a 60/min directory limiter is defined but not applied)
     theme.ts             Community name/tagline by NEXT_PUBLIC_THEME
     theme-overrides.ts   Read/write CSS-variable overrides in site_settings
   stores/form-store.ts   Zustand store for the wizard
@@ -383,7 +393,7 @@ Categories are **soft-deleted** (`isActive=false`) — never hard-delete a categ
 ## 10. Feature walkthroughs
 
 ### 10.1 Business submission (`/submit`)
-1. Client wizard (`components/forms/submit-form-client.tsx`) — steps: Business Info → Contact → Address → Logo → Review. State held in Zustand (`stores/form-store.ts`); each step validated with Zod schemas from `lib/validations.ts`.
+1. Client wizard (`components/forms/submit-form-client.tsx`) — steps: Business Info → Contact → Address → Details (logo, social links, languages, services, hours) → Review. State held in Zustand (`stores/form-store.ts`); each step validated with Zod schemas from `lib/validations.ts`.
 2. Logo step `POST /api/upload` (JPG/PNG/WebP ≤ 2 MB) → stored at `yellow-book/logos/<nanoid>.<ext>` → public URL returned.
 3. Final `POST /api/listings` → server re-validates with `fullListingSchema`, rate-limits (5/hour/IP), creates listing as `PENDING` with a fresh `editToken`, logs `SUBMIT_LISTING`, and emails the owner an **edit link** (`<APP_URL>/edit/<token>`).
 
@@ -436,7 +446,7 @@ All bodies are JSON unless stated. Admin routes return `401` if not signed in an
 Three layers, lowest to highest precedence:
 
 1. **CSS variables** in `src/app/globals.css` (HSL triplets, shadcn convention). Current “dark green Bangladesh” palette: `--background: 158 50% 8%`, `--card: 158 40% 11%`, `--foreground: 140 10% 92%`, `--primary: 160 80% 40%` (green), `--secondary: 353 90% 56%` (flag red), plus `--brand-*` tokens.
-2. **`NEXT_PUBLIC_THEME`** (`src/lib/theme.ts`) selects the community name/tagline and adds a `theme-<name>` class on `<html>` (`bangladesh` | `india` | `default`). This is the hook for the “white-label for other communities” idea. Note: some strings (e.g. “US-Bangladesh Yellow Pages 2026” in the directory header, login page and email templates) are still hard-coded — grep for them when white-labelling.
+2. **`NEXT_PUBLIC_THEME`** (`src/lib/theme.ts`) selects the community name/tagline and adds a `theme-<name>` class on `<html>` (`bangladesh` | `india` | `default`). This is the hook for the “white-label for other communities” idea. Note: the name is still hard-coded in the home page footer, submit page, login page, directory page, admin sidebar and email templates — run `grep -rn "US-Bangladesh\|Yellow Pages 2026" src` when white-labelling.
 3. **Database overrides** — Super Admin → Settings colour pickers save to `site_settings.theme_overrides`; `src/app/layout.tsx` reads them on every request and applies them as inline styles on `<html>`. “Reset” clears them.
 
 Tailwind config (`tailwind.config.ts`) maps these variables to utility classes.
@@ -584,9 +594,13 @@ Ordered roughly by priority.
 | 9 | No migration history (`db push` only) | `prisma/` | Baseline migrations (§14.2) |
 | 10 | Rate limiting silently disabled without Upstash; `x-forwarded-for` used as identity | `src/lib/rate-limit.ts` | Make Upstash mandatory in production |
 | 11 | Directory filter lists cities/states via `DISTINCT` on every request; search uses `ILIKE` | `src/app/directory/page.tsx` | Cache, or add Postgres full-text/trigram index as data grows |
-| 12 | Branding strings hard-coded in several places | header, login, emails | Use `activeTheme` everywhere |
+| 12 | Branding strings hard-coded in several places | home footer, submit, login, directory, admin sidebar, emails | Use `activeTheme` everywhere |
 | 13 | Email templates use the old amber colour (`#D97706`) not the green theme | `src/lib/email.ts` | Restyle |
 | 14 | Audit log grows on every directory view by signed-in users | `directory/*` | Fine at current scale; 90-day cleanup keeps it bounded |
+| 15 | Directory pages aren’t rate-limited, so the public part (name, category, phone) can be scraped page by page | `directory/*` | Apply `getDirectoryRateLimiter()` (already defined in `lib/rate-limit.ts`) in middleware or the pages |
+| 16 | No privacy policy, terms or contact page, and the rejection email says “contact us” without saying how | `src/app/`, `lib/email.ts` | Add them before launch (§2.8) |
+| 17 | No error monitoring; errors only appear in Vercel logs | — | Add Sentry or similar |
+| 18 | No `sitemap.xml`, `robots.txt` or per-page metadata for search engines | `src/app/` | Add `app/sitemap.ts`, `app/robots.ts`, `generateMetadata` on listing pages |
 
 ---
 
