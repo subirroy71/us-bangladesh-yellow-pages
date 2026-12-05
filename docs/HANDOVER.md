@@ -573,6 +573,7 @@ Ordered roughly by priority.
 
 | # | Issue | Where | Suggested fix |
 |---|---|---|---|
+| 0 | **Outdated dependencies with security advisories** (GitHub → Security → Dependabot). Most serious: Next.js 14.2 is past end of life, and advisories for remote code execution are fixed only in Next.js 15.5.28+. Others: nanoid, cross-spawn, postcss, zod, ws, vite/vitest | `package.json` | **First task before launch:** run `npm audit fix` for non-breaking fixes, then upgrade to Next.js 15 (async `params`/`searchParams`/`cookies()`, see the official upgrade guide and `npx @next/codemod@canary upgrade latest`) and Vitest 4; rerun tests, lint and build |
 | 1 | Supabase tables are exposed through the public REST API unless RLS is enabled | Supabase | Enable RLS on every table (§2.5) |
 | 2 | `/api/upload` needs no sign-in (it is rate-limited at 30/min/IP and checks file signatures, but anyone can still upload) | `src/app/api/upload/route.ts` | Consider a CAPTCHA, or cleaning up logos not attached to a listing |
 | 4 | Access Grants no longer gate anything (see §9) | directory pages | Product decision: re-enable or remove the grant UI |
